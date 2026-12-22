@@ -2200,14 +2200,25 @@ var frenzyBannerTimer = 0;
 
 /* ============ boss state helpers ============ */
 var FORM_CAPS = { angel: 'Angel', thief: 'Thief', dictator: 'Dictator', preacher: 'Preacher', demon: 'Demon', clown: 'Clown' };
-var FORM_SCHEDULE = [
-  { r: 1, f: 'normal' }, { r: 4, f: 'angel' }, { r: 6, f: 'thief' }, { r: 8, f: 'dictator' },
-  { r: 10, f: 'preacher' }, { r: 12, f: 'demon' }, { r: 14, f: 'clown' }
+/* v2.2：达里奥形态每轮随机（不再按轮次固定出现）。7 种形态加权随机；
+   同一形态不会连续两轮重复（rollForm(prev) 排除上一轮形态），每轮都能看到不同花样。 */
+var FORM_POOL = [
+  { f: 'normal',   w: 1 },
+  { f: 'angel',    w: 1.25 },
+  { f: 'thief',    w: 1.25 },
+  { f: 'dictator', w: 1.25 },
+  { f: 'preacher', w: 1.25 },
+  { f: 'demon',    w: 1.25 },
+  { f: 'clown',    w: 1.25 }
 ];
-function formAtRound(r){
-  var f = 'normal';
-  for (var i = 0; i < FORM_SCHEDULE.length; i++){ if (r >= FORM_SCHEDULE[i].r) f = FORM_SCHEDULE[i].f; }
-  return f;
+function rollForm(prev){
+  var pool = [];
+  for (var i = 0; i < FORM_POOL.length; i++){ if (FORM_POOL[i].f !== prev) pool.push(FORM_POOL[i]); }
+  var tot = 0;
+  for (i = 0; i < pool.length; i++) tot += pool[i].w;
+  var r = Math.random() * tot;
+  for (i = 0; i < pool.length; i++){ r -= pool[i].w; if (r < 0) return pool[i].f; }
+  return pool[pool.length - 1].f;
 }
 function formFace(name){
   var f = (typeof S !== 'undefined' && S.form) || 'normal';
@@ -3224,7 +3235,7 @@ function nextRound(){
   }
   S.round++;
   var _prevForm = S.form || 'normal';
-  S.form = formAtRound(S.round);
+  S.form = rollForm(_prevForm);
   S.maxHp = Math.round(2000 * Math.pow(2.05, S.round - 1));
   S.hp = S.maxHp;
   S.over = false; S.roundDmg = 0; S.roundT = 0; S.eventT = 5;
@@ -3267,7 +3278,7 @@ function nextRound(){
 function startGame(){
   S.running = true; S.over = false;
   S.round = 1; S.maxHp = 2000; S.hp = 2000;
-  S.form = formAtRound(1); S.koForm = 'normal';
+  S.form = rollForm(null); S.koForm = 'normal';
   S.total = 0; S.punches = 0; S.ults = 0; S.rounds = 0;
   S.roundDmg = 0; S.roundT = 0; S.playT = 0;
   S.timeLimit = roundLimit(1); S.timeLeft = S.timeLimit; S.timeOut = false; S.roundTimes = []; S.deltaT = 0; S.lastRoundTime = 0;
