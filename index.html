@@ -227,7 +227,9 @@ button,select{font-family:inherit}
 .hint{font-size:12px;color:#b99b93;margin:10px 0 0;font-weight:700;line-height:1.5}
 .best{font-size:12.5px;color:#ffd23f;margin:6px 0 0;font-weight:800;line-height:1.5}
 .cloud-board{margin:12px 0 0;border:1px solid rgba(255,210,63,.28);background:rgba(255,210,63,.06);border-radius:12px;padding:9px 11px}
-.cloud-board .cb-title{font-size:11px;font-weight:900;letter-spacing:.06em;color:#ffd23f;margin-bottom:5px;text-transform:uppercase}
+.cloud-board .cb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.cloud-board .cb-title{font-size:11px;font-weight:900;letter-spacing:.06em;color:#ffd23f;text-transform:uppercase}
+.cloud-board .cb-more{background:none;border:none;color:#7fe7ff;font-size:11px;font-weight:800;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px}
 .cloud-board .cb-row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:#ffe9c9;line-height:1.7}
 .cloud-board .cb-row .cb-rank{color:#ff8a5c;flex:0 0 auto}
 .cloud-board .cb-row .cb-flag{font-weight:400;font-size:13px;margin-left:2px}
@@ -250,6 +252,13 @@ button,select{font-family:inherit}
 .wall-row .wr-text{flex:1 1 auto;font-size:13px;font-weight:700;color:#ffe9c9;line-height:1.5;word-break:break-word}
 .wall-row .wr-n{flex:0 0 auto;font-size:12px;font-weight:900;color:#7ff3e0;background:rgba(127,243,224,.1);border-radius:999px;padding:2px 8px}
 .wall-empty{font-size:12.5px;color:#c9a79e;font-weight:600;text-align:center;padding:22px 8px;line-height:1.6}
+.board-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,210,63,.14)}
+.board-row.mine{background:rgba(127,243,224,.12);border-color:#7ff3e0}
+.board-row .br-rank{flex:0 0 30px;font-size:11px;font-weight:900;color:#ff8a5c}
+.board-row .br-flag{flex:0 0 auto;font-size:13px;font-weight:400}
+.board-row .br-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:800;color:#ffe9c9}
+.board-row .br-score{flex:0 0 auto;font-size:12px;font-weight:900;color:#7ff3e0;font-variant-numeric:tabular-nums}
+.board-row .br-detail{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#c9a79e}
 .disclaimer{font-size:10.5px;color:#7d615c;margin:12px 0 0;line-height:1.55}
 
 .btn{border:0;border-radius:16px;padding:13px 18px;font-weight:900;font-size:16px;cursor:pointer;transition:transform .08s;touch-action:manipulation;line-height:1.3}
@@ -272,9 +281,11 @@ button,select{font-family:inherit}
 .ko-sub{font-size:13.5px;font-weight:800;color:#dcc3ba;margin:8px 0 4px;line-height:1.5}
 .ko-stats{font-size:12.5px;font-weight:700;color:#b99b93;margin:0 0 14px;line-height:1.5}
 .ko-btns{display:flex;flex-direction:column;gap:9px}
-.ko-rank{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 2px;padding:9px 12px;border:1px solid rgba(255,210,63,.4);border-radius:12px;background:rgba(255,210,63,.08)}
+.ko-rank{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:10px 0 2px;padding:9px 12px;border:1px solid rgba(255,210,63,.4);border-radius:12px;background:rgba(255,210,63,.08);cursor:pointer;transition:background .12s}
+.ko-rank:hover{background:rgba(255,210,63,.16)}
 .ko-rank .kr-label{font-size:12px;font-weight:800;color:#ffe9c9}
 .ko-rank .kr-val{font-size:15px;font-weight:900;color:#ffd23f}
+.ko-rank .kr-more{margin-left:auto;font-size:14px;color:#ffd23f;font-weight:900}
 .btn:disabled{filter:grayscale(.6);opacity:.55;cursor:not-allowed;animation:none}
 .perks{margin:0 0 12px;text-align:left}
 .perks-title{font-size:11.5px;font-weight:900;color:#ffd23f;letter-spacing:.5px;margin:0 0 6px;text-align:center}
@@ -511,7 +522,7 @@ button,select{font-family:inherit}
       <p class="hint" data-i18n="startHint"></p>
       <p class="best" id="bestText"></p>
       <div class="cloud-board hidden" id="cloudBoard">
-        <div class="cb-title" id="cbTitle">🌍 GLOBAL TOP</div>
+        <div class="cb-head"><span class="cb-title" id="cbTitle">🌍 GLOBAL TOP</span><button class="cb-more" id="btnBoardMore" tabindex="-1"></button></div>
         <div id="cbList"></div>
       </div>
       <button class="wall-entry" id="btnWall" tabindex="-1">💬 <span id="wallEntryLabel"></span></button>
@@ -531,7 +542,7 @@ button,select{font-family:inherit}
       <h2 class="ko-title" data-i18n="koTitle"></h2>
       <p class="ko-sub" id="koSub"></p>
       <p class="ko-stats" id="koStats"></p>
-      <div class="ko-rank hidden" id="koRank"><span class="kr-label" id="krLabel"></span><b class="kr-val" id="krVal"></b></div>
+      <button class="ko-rank hidden" id="koRank" tabindex="-1"><span class="kr-label" id="krLabel"></span><b class="kr-val" id="krVal"></b><span class="kr-more" id="krMore"></span></button>
       <div class="perks" id="perkBox">
         <div class="perks-title" data-i18n="perkTitle"></div>
         <div class="perk-list" id="perkList"></div>
@@ -558,6 +569,14 @@ button,select{font-family:inherit}
       <div class="share-head"><h3 id="wallTitle"></h3><button id="btnCloseWall" class="xbtn" tabindex="-1">✕</button></div>
       <p class="wall-desc" id="wallDesc"></p>
       <div class="wall-list" id="wallList"></div>
+    </div>
+  </div>
+
+  <div id="boardModal" class="overlay hidden">
+    <div class="card wall-card">
+      <div class="share-head"><h3 id="boardModalTitle"></h3><button id="btnCloseBoard" class="xbtn" tabindex="-1">✕</button></div>
+      <p class="wall-desc" id="boardModalDesc"></p>
+      <div class="wall-list" id="boardModalList"></div>
     </div>
   </div>
 
@@ -737,12 +756,12 @@ function cloudPushRoast(text){
     }).then(function(){}, function(){});
   } catch (e) {}
 }
-function cloudFetchBoard(cb){
+function cloudFetchBoard(cb, limit){
   if (!cloud) { cb([]); return; }
   try {
     cloud.database.from('declaude_scores')
-      .select('player,total,combo,rounds,lang,created_at')
-      .order('total', { ascending: false }).limit(8)
+      .select('client_id,player,total,combo,rounds,lang,created_at')
+      .order('total', { ascending: false }).limit(limit || 8)
       .then(function(res){ cb(res && !res.error && res.data ? res.data : []); }, function(){ cb([]); });
   } catch (e) { cb([]); }
 }
@@ -998,7 +1017,7 @@ var bubbleEl = $('#bubble'), comboBadge = $('#comboBadge'), comboNum = $('#combo
 var ultBanner = $('#ultBanner'), barrageEl = $('#barrage'), dmgLayer = $('#dmgLayer'), flashEl = $('#flash');
 var rageFill = $('#rageFill'), ragePct = $('#ragePct'), ultBtn = $('#ultBtn');
 var itemsEl = $('#items'), quickRow = $('#quickRow'), roastInput = $('#roastInput'), roastBtn = $('#roastBtn');
-var startScreen = $('#startScreen'), koScreen = $('#koScreen'), shareModal = $('#shareModal'), supportModal = $('#supportModal'), wallModal = $('#wallModal');
+var startScreen = $('#startScreen'), koScreen = $('#koScreen'), shareModal = $('#shareModal'), supportModal = $('#supportModal'), wallModal = $('#wallModal'), boardModal = $('#boardModal');
 var challengeEl = $('#challenge'), bestText = $('#bestText'), toastEl = $('#toast');
 var introScreen = $('#introScreen'), rapList = $('#rapList'), atkLayer = $('#atkLayer');
 var koStamp = $('#koStamp'), koStampTitle = $('#koStampTitle'), koStampSub = $('#koStampSub');
@@ -1946,28 +1965,63 @@ function renderPerkBar(){
   perkBar.classList.toggle('hidden', !html);
 }
 var RANK_I18N = {
-  zh: { label: '🌍 你的全球排名', fmt: '第 {r} 名 / 共 {n} 人', pending: '排名计算中…' },
-  en: { label: '🌍 Your global rank', fmt: '#{r} of {n} players', pending: 'Calculating rank…' },
-  ru: { label: '🌍 Ваш мировой ранг', fmt: '#{r} из {n}', pending: 'Вычисление…' },
-  ja: { label: '🌍 あなたの世界ランク', fmt: '{n} 人中 {r} 位', pending: 'ランク計算中…' },
-  ko: { label: '🌍 내 세계 순위', fmt: '{n}명 중 {r}위', pending: '순위 계산 중…' },
-  es: { label: '🌍 Tu rango mundial', fmt: '#{r} de {n}', pending: 'Calculando…' },
-  pt: { label: '🌍 Seu ranking mundial', fmt: '#{r} de {n}', pending: 'Calculando…' },
-  fr: { label: '🌍 Votre rang mondial', fmt: '#{r} sur {n}', pending: 'Calcul…' },
-  de: { label: '🌍 Dein Weltrang', fmt: '#{r} von {n}', pending: 'Berechne…' }
+  zh: { label: '🌍 你的全球排名', fmt: '第 {r} 名 / 共 {n} 人', pending: '排名计算中…', more: '完整榜单 →', boardTitle: '🌍 全球排行榜', boardDesc: '全世界出气战绩 TOP 50，绿色高亮是你的成绩。', anon: '匿名', empty: '还没有战绩，来当第一名！', you: '你' },
+  en: { label: '🌍 Your global rank', fmt: '#{r} of {n} players', pending: 'Calculating rank…', more: 'Full leaderboard →', boardTitle: '🌍 Global Leaderboard', boardDesc: 'Top 50 rappers worldwide. Your row is highlighted in green.', anon: 'Anon', empty: 'No scores yet — be the first!', you: 'You' },
+  ru: { label: '🌍 Ваш мировой ранг', fmt: '#{r} из {n}', pending: 'Вычисление…', more: 'Весь рейтинг →', boardTitle: '🌍 Мировой рейтинг', boardDesc: 'Топ-50 по всему миру. Ваша строка выделена зелёным.', anon: 'Аноним', empty: 'Очков пока нет — будьте первым!', you: 'Вы' },
+  ja: { label: '🌍 あなたの世界ランク', fmt: '{n} 人中 {r} 位', pending: 'ランク計算中…', more: '完全ランキング →', boardTitle: '🌍 世界ランキング', boardDesc: '全世界の戦績トップ50。緑色の行があなたです。', anon: '匿名', empty: 'まだ記録がありません。最初に！', you: 'あなた' },
+  ko: { label: '🌍 내 세계 순위', fmt: '{n}명 중 {r}위', pending: '순위 계산 중…', more: '전체 순위 →', boardTitle: '🌍 세계 랭킹', boardDesc: '전 세계 전적 TOP 50. 초록색 줄이 당신입니다.', anon: '익명', empty: '기록이 없습니다. 1위가 되어보세요!', you: '나' },
+  es: { label: '🌍 Tu rango mundial', fmt: '#{r} de {n}', pending: 'Calculando…', more: 'Ranking completo →', boardTitle: '🌍 Ranking mundial', boardDesc: 'Top 50 mundial. Tu fila aparece en verde.', anon: 'Anónimo', empty: 'Aún no hay puntuaciones — ¡sé el primero!', you: 'Tú' },
+  pt: { label: '🌍 Seu ranking mundial', fmt: '#{r} de {n}', pending: 'Calculando…', more: 'Ranking completo →', boardTitle: '🌍 Ranking mundial', boardDesc: 'Top 50 mundial. Sua linha está em verde.', anon: 'Anônimo', empty: 'Ainda não há pontos — seja o primeiro!', you: 'Você' },
+  fr: { label: '🌍 Votre rang mondial', fmt: '#{r} sur {n}', pending: 'Calcul…', more: 'Classement complet →', boardTitle: '🌍 Classement mondial', boardDesc: 'Top 50 mondial. Votre ligne est en vert.', anon: 'Anonyme', empty: 'Aucun score — soyez le premier !', you: 'Vous' },
+  de: { label: '🌍 Dein Weltrang', fmt: '#{r} von {n}', pending: 'Berechne…', more: 'Ganze Rangliste →', boardTitle: '🌍 Weltrangliste', boardDesc: 'Top 50 weltweit. Deine Zeile ist grün markiert.', anon: 'Anonym', empty: 'Noch keine Punkte — mach den Anfang!', you: 'Du' }
 };
 function rankTxt(k){ var d = RANK_I18N[S.lang] || RANK_I18N.en; return d[k] || RANK_I18N.en[k]; }
 function showKORank(){
-  var box = $('#koRank'), label = $('#krLabel'), val = $('#krVal');
+  var box = $('#koRank'), label = $('#krLabel'), val = $('#krVal'), more = $('#krMore');
   if (!box || !label || !val) return;
   box.classList.remove('hidden');
   label.textContent = rankTxt('label');
   val.textContent = rankTxt('pending');
+  if (more) more.textContent = '›';
   cloudFetchRank(S.best.total || S.total, function(res){
     if (!res || !res.rank){ val.textContent = '—'; return; }
     val.textContent = rankTxt('fmt').replace('{r}', fmt(res.rank)).replace('{n}', fmt(res.total_rows || 0));
   });
 }
+/* 完整榜单弹窗：从结算排名条 / 首页“更多”进入，拉 TOP 50 并高亮自己的行 */
+function renderBoard(rows){
+  var list = $('#boardModalList'); if (!list) return;
+  $('#boardModalTitle').textContent = rankTxt('boardTitle');
+  $('#boardModalDesc').textContent = rankTxt('boardDesc');
+  var moreBtn = $('#btnBoardMore'); if (moreBtn) moreBtn.textContent = rankTxt('more');
+  if (!rows || !rows.length){
+    list.innerHTML = '<div class="wall-empty">' + rankTxt('empty') + '</div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < rows.length; i++){
+    var mine = rows[i].client_id && rows[i].client_id === CLIENT_ID;
+    html += '<div class="board-row' + (mine ? ' mine' : '') + '">' +
+      '<span class="br-rank">#' + (i + 1) + '</span>' +
+      '<span class="br-flag"></span>' +
+      '<span class="br-name">' + (mine ? rankTxt('you') + ' · ' : '') + '</span>' +
+      '<span class="br-score">' + fmt(rows[i].total || 0) + '</span>' +
+      '<span class="br-detail">' + (rows[i].combo || 0) + 'x · ' + (rows[i].rounds || 0) + 'r</span></div>';
+  }
+  list.innerHTML = html;
+  var flags = list.querySelectorAll('.br-flag'), names = list.querySelectorAll('.br-name');
+  for (var j = 0; j < flags.length; j++){
+    flags[j].textContent = langFlag(rows[j].lang);
+    var nm = rows[j].player ? String(rows[j].player).slice(0, 12) : rankTxt('anon');
+    names[j].textContent = names[j].textContent + nm;
+  }
+}
+function openBoard(){
+  $('#boardModal').classList.remove('hidden');
+  renderBoard(null);
+  cloudFetchBoard(renderBoard, 50);
+}
+function closeBoard(){ $('#boardModal').classList.add('hidden'); }
 function fillKO(){
   koSub.textContent = t('koSub', { n: S.round });
   koStats.textContent = t('koStats', { d: fmt(S.roundDmg), t: Math.max(1, Math.round(S.roundT)), c: S.maxCombo });
@@ -2442,6 +2496,8 @@ function applyLang(lang){
   if (!shareModal.classList.contains('hidden')) buildCard();
   var sLabel = $('#btnSupport .support-label'); if (sLabel) sLabel.textContent = supportTxt('label');
   refreshNameUI();
+  var bm = $('#btnBoardMore'); if (bm) bm.textContent = rankTxt('more');
+  if (!boardModal.classList.contains('hidden')) renderBoard(null);
   if (!supportModal.classList.contains('hidden')) renderSupport();
   renderWall();
   store.set('declaude_lang', S.lang);
@@ -2709,6 +2765,10 @@ $('#btnCloseSupport').addEventListener('click', closeSupport);
 supportModal.addEventListener('pointerdown', function(e){ if (e.target === supportModal) closeSupport(); });
 $('#btnWall').addEventListener('click', openWall);
 $('#btnCloseWall').addEventListener('click', closeWall);
+$('#koRank').addEventListener('click', openBoard);
+$('#btnBoardMore').addEventListener('click', openBoard);
+$('#btnCloseBoard').addEventListener('click', closeBoard);
+boardModal.addEventListener('pointerdown', function(e){ if (e.target === boardModal) closeBoard(); });
 $('#btnName').addEventListener('click', savePlayerName);
 $('#nameInput').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); savePlayerName(); } e.stopPropagation(); });
 $('#wallModal').addEventListener('pointerdown', function(e){ if (e.target === wallModal) closeWall(); });
@@ -2781,7 +2841,8 @@ window.addEventListener('keydown', function(e){
     if (!S.running) startGame();
     else if (S.over){ if (!koScreen.classList.contains('hidden')) nextRound(); else openKOPanel(); }
   } else if (e.key === 'Escape'){
-    if (!wallModal.classList.contains('hidden')) closeWall();
+    if (!boardModal.classList.contains('hidden')) closeBoard();
+    else if (!wallModal.classList.contains('hidden')) closeWall();
     else if (!supportModal.classList.contains('hidden')) closeSupport();
     else if (!shareModal.classList.contains('hidden')) closeShare();
   }
