@@ -230,6 +230,7 @@ button,select{font-family:inherit}
 .cloud-board .cb-title{font-size:11px;font-weight:900;letter-spacing:.06em;color:#ffd23f;margin-bottom:5px;text-transform:uppercase}
 .cloud-board .cb-row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:#ffe9c9;line-height:1.7}
 .cloud-board .cb-row .cb-rank{color:#ff8a5c;flex:0 0 auto}
+.cloud-board .cb-row .cb-flag{font-weight:400;font-size:13px;margin-left:2px}
 .cloud-board .cb-row .cb-val{color:#7ff3e0;font-variant-numeric:tabular-nums}
 .cloud-board .cb-empty{font-size:11.5px;color:#c9a9a0;font-weight:600}
 .wall-entry{display:block;width:100%;margin-top:8px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,138,92,.5);color:#ff8a5c;font-weight:800;font-size:12.5px;cursor:pointer;background:rgba(255,138,92,.07)}
@@ -2234,6 +2235,13 @@ var CLOUD_BOARD_TITLE = {
   ja: '🌍 世界ランキング TOP8', ko: '🌍 세계 랭킹 TOP8', es: '🌍 TOP 8 MUNDIAL',
   pt: '🌍 TOP 8 MUNDIAL', fr: '🌍 TOP 8 MONDIAL', de: '🌍 WELT-TOP 8'
 };
+/* 语言代码 → 国旗：榜单记录带 lang，映射为地区旗帜；未知留空不显示。
+   用 code point 拼 emoji，避免源码里直接嵌旗帜字符的兼容性问题。 */
+function langFlag(lang){
+  var cc = { zh: 'CN', en: 'US', ru: 'RU', ja: 'JP', ko: 'KR', es: 'ES', pt: 'PT', fr: 'FR', de: 'DE' }[lang];
+  if (!cc) return '';
+  return String.fromCodePoint(cc.charCodeAt(0) - 65 + 0x1F1E6, cc.charCodeAt(1) - 65 + 0x1F1E6);
+}
 function renderCloudBoard(rows){
   var box = $('#cloudBoard'), list = $('#cbList');
   if (!box || !list) return;
@@ -2244,11 +2252,13 @@ function renderCloudBoard(rows){
     var html = '';
     for (var i = 0; i < rows.length; i++){
       var r = rows[i];
-      html += '<div class="cb-row"><span class="cb-rank">#' + (i + 1) + '</span>' +
+      html += '<div class="cb-row"><span class="cb-rank">#' + (i + 1) + '<span class="cb-flag"></span></span>' +
         '<span>' + fmt(r.total || 0) + ' · ' + (r.rounds || 0) + 'r</span>' +
         '<span class="cb-val">' + (r.combo || 0) + 'x</span></div>';
     }
     list.innerHTML = html;
+    var flags = list.querySelectorAll('.cb-flag');
+    for (var j = 0; j < flags.length; j++) flags[j].textContent = langFlag(rows[j].lang);
   }
   box.classList.remove('hidden');
 }
