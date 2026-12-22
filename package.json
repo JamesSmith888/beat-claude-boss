@@ -1,6 +1,6 @@
 {
   "name": "beat-claude-boss",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Time to DeClaude - satirical clicker game with built-in traffic monitor",
   "scripts": {
