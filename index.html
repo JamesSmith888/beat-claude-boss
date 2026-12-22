@@ -1973,15 +1973,15 @@ function renderPerkBar(){
   perkBar.classList.toggle('hidden', !html);
 }
 var RANK_I18N = {
-  zh: { label: '🌍 你的全球排名', fmt: '第 {r} 名 / 共 {n} 人', pending: '排名计算中…', more: '完整榜单 →', boardTitle: '🌍 全球排行榜', boardDesc: '全世界出气战绩 TOP 50，绿色高亮是你的成绩。', anon: '匿名', empty: '还没有战绩，来当第一名！', you: '你' },
-  en: { label: '🌍 Your global rank', fmt: '#{r} of {n} players', pending: 'Calculating rank…', more: 'Full leaderboard →', boardTitle: '🌍 Global Leaderboard', boardDesc: 'Top 50 rappers worldwide. Your row is highlighted in green.', anon: 'Anon', empty: 'No scores yet — be the first!', you: 'You' },
-  ru: { label: '🌍 Ваш мировой ранг', fmt: '#{r} из {n}', pending: 'Вычисление…', more: 'Весь рейтинг →', boardTitle: '🌍 Мировой рейтинг', boardDesc: 'Топ-50 по всему миру. Ваша строка выделена зелёным.', anon: 'Аноним', empty: 'Очков пока нет — будьте первым!', you: 'Вы' },
-  ja: { label: '🌍 あなたの世界ランク', fmt: '{n} 人中 {r} 位', pending: 'ランク計算中…', more: '完全ランキング →', boardTitle: '🌍 世界ランキング', boardDesc: '全世界の戦績トップ50。緑色の行があなたです。', anon: '匿名', empty: 'まだ記録がありません。最初に！', you: 'あなた' },
-  ko: { label: '🌍 내 세계 순위', fmt: '{n}명 중 {r}위', pending: '순위 계산 중…', more: '전체 순위 →', boardTitle: '🌍 세계 랭킹', boardDesc: '전 세계 전적 TOP 50. 초록색 줄이 당신입니다.', anon: '익명', empty: '기록이 없습니다. 1위가 되어보세요!', you: '나' },
-  es: { label: '🌍 Tu rango mundial', fmt: '#{r} de {n}', pending: 'Calculando…', more: 'Ranking completo →', boardTitle: '🌍 Ranking mundial', boardDesc: 'Top 50 mundial. Tu fila aparece en verde.', anon: 'Anónimo', empty: 'Aún no hay puntuaciones — ¡sé el primero!', you: 'Tú' },
-  pt: { label: '🌍 Seu ranking mundial', fmt: '#{r} de {n}', pending: 'Calculando…', more: 'Ranking completo →', boardTitle: '🌍 Ranking mundial', boardDesc: 'Top 50 mundial. Sua linha está em verde.', anon: 'Anônimo', empty: 'Ainda não há pontos — seja o primeiro!', you: 'Você' },
-  fr: { label: '🌍 Votre rang mondial', fmt: '#{r} sur {n}', pending: 'Calcul…', more: 'Classement complet →', boardTitle: '🌍 Classement mondial', boardDesc: 'Top 50 mondial. Votre ligne est en vert.', anon: 'Anonyme', empty: 'Aucun score — soyez le premier !', you: 'Vous' },
-  de: { label: '🌍 Dein Weltrang', fmt: '#{r} von {n}', pending: 'Berechne…', more: 'Ganze Rangliste →', boardTitle: '🌍 Weltrangliste', boardDesc: 'Top 50 weltweit. Deine Zeile ist grün markiert.', anon: 'Anonym', empty: 'Noch keine Punkte — mach den Anfang!', you: 'Du' }
+  zh: { label: '🌍 本轮成绩 · 全球排名', fmt: '第 {r} 名 / 共 {n} 人', pending: '排名计算中…', more: '完整榜单 →', boardTitle: '🌍 全球排行榜', boardDesc: '全世界出气战绩 TOP 50（每人取最高分），绿色高亮是你的成绩。', anon: '匿名', empty: '还没有战绩，来当第一名！', you: '你' },
+  en: { label: "🌍 This run's global rank", fmt: '#{r} of {n} players', pending: 'Calculating rank…', more: 'Full leaderboard →', boardTitle: '🌍 Global Leaderboard', boardDesc: "Top 50 worldwide (best run per player). Your row is highlighted in green.", anon: 'Anon', empty: 'No scores yet — be the first!', you: 'You' },
+  ru: { label: '🌍 Ранг этого раунда', fmt: '#{r} из {n}', pending: 'Вычисление…', more: 'Весь рейтинг →', boardTitle: '🌍 Мировой рейтинг', boardDesc: 'Топ-50 (лучший результат игрока). Ваша строка выделена зелёным.', anon: 'Аноним', empty: 'Очков пока нет — будьте первым!', you: 'Вы' },
+  ja: { label: '🌍 このラウンドの世界ランク', fmt: '{n} 人中 {r} 位', pending: 'ランク計算中…', more: '完全ランキング →', boardTitle: '🌍 世界ランキング', boardDesc: '全世界の戦績トップ50（各プレイヤーのベストスコア）。緑色の行があなたです。', anon: '匿名', empty: 'まだ記録がありません。最初に！', you: 'あなた' },
+  ko: { label: '🌍 이번 라운드 세계 순위', fmt: '{n}명 중 {r}위', pending: '순위 계산 중…', more: '전체 순위 →', boardTitle: '🌍 세계 랭킹', boardDesc: '전 세계 전적 TOP 50(플레이어별 최고 점수). 초록색 줄이 당신입니다.', anon: '익명', empty: '기록이 없습니다. 1위가 되어보세요!', you: '나' },
+  es: { label: '🌍 Rango de esta partida', fmt: '#{r} de {n}', pending: 'Calculando…', more: 'Ranking completo →', boardTitle: '🌍 Ranking mundial', boardDesc: 'Top 50 mundial (mejor partida por jugador). Tu fila aparece en verde.', anon: 'Anónimo', empty: 'Aún no hay puntuaciones — ¡sé el primero!', you: 'Tú' },
+  pt: { label: '🌍 Ranking desta rodada', fmt: '#{r} de {n}', pending: 'Calculando…', more: 'Ranking completo →', boardTitle: '🌍 Ranking mundial', boardDesc: 'Top 50 mundial (melhor rodada por jogador). Sua linha está em verde.', anon: 'Anônimo', empty: 'Ainda não há pontos — seja o primeiro!', you: 'Você' },
+  fr: { label: '🌍 Rang de cette manche', fmt: '#{r} sur {n}', pending: 'Calcul…', more: 'Classement complet →', boardTitle: '🌍 Classement mondial', boardDesc: 'Top 50 mondial (meilleure manche par joueur). Votre ligne est en vert.', anon: 'Anonyme', empty: 'Aucun score — soyez le premier !', you: 'Vous' },
+  de: { label: '🌍 Rang dieser Runde', fmt: '#{r} von {n}', pending: 'Berechne…', more: 'Ganze Rangliste →', boardTitle: '🌍 Weltrangliste', boardDesc: 'Top 50 weltweit (bestes Ergebnis pro Spieler). Deine Zeile ist grün markiert.', anon: 'Anonym', empty: 'Noch keine Punkte — mach den Anfang!', you: 'Du' }
 };
 function rankTxt(k){ var d = RANK_I18N[S.lang] || RANK_I18N.en; return d[k] || RANK_I18N.en[k]; }
 function showKORank(){
@@ -1991,22 +1991,12 @@ function showKORank(){
   label.textContent = rankTxt('label');
   val.textContent = rankTxt('pending');
   if (more) more.textContent = '›';
-  /* 排名从榜单同一次查询派生，与开始页/完整榜单永远一致；
-     极端竞态（刚提交的成绩尚未入库）时兜底走 rank_of。 */
-  cloudFetchBoard(function(rows){
-    var mine = null;
-    for (var i = 0; i < rows.length; i++){
-      if (rows[i].client_id === CLIENT_ID){ mine = rows[i]; break; }
-    }
-    if (mine){
-      val.textContent = rankTxt('fmt').replace('{r}', fmt(mine.rank)).replace('{n}', fmt(mine.players || 0));
-      return;
-    }
-    cloudFetchRank(S.best.total || S.total, function(res){
-      if (!res || !res.rank){ val.textContent = '—'; return; }
-      val.textContent = rankTxt('fmt').replace('{r}', fmt(res.rank)).replace('{n}', fmt(res.total_rows || 0));
-    });
-  }, 50);
+  /* 结算页语义：本轮成绩放进当前全球榜会排第几。
+     rank_of 按“大于该分的玩家数”计算，与自己的提交状态无关，天然无竞态。 */
+  cloudFetchRank(S.total, function(res){
+    if (!res || !res.rank){ val.textContent = '—'; return; }
+    val.textContent = rankTxt('fmt').replace('{r}', fmt(res.rank)).replace('{n}', fmt(res.total_rows || 0));
+  });
 }
 /* 完整榜单弹窗：从结算排名条 / 首页“更多”进入，拉 TOP 50 并高亮自己的行 */
 function renderBoard(rows){
