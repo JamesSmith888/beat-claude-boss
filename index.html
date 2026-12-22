@@ -748,6 +748,15 @@ function cloudPushScore(best){
     }).then(function(){}, function(){});
   } catch (e) {}
 }
+/* 把昵称写入玩家档案（按 client_id），榜单历史成绩随之显示名字 */
+function cloudSaveName(name){
+  if (!cloud) return;
+  try {
+    cloud.database.from('declaude_players').upsert({
+      client_id: CLIENT_ID, name: name, updated_at: new Date().toISOString()
+    }).then(function(){}, function(){});
+  } catch (e) {}
+}
 function cloudPushRoast(text){
   if (!cloud) return;
   try {
@@ -759,9 +768,8 @@ function cloudPushRoast(text){
 function cloudFetchBoard(cb, limit){
   if (!cloud) { cb([]); return; }
   try {
-    cloud.database.from('declaude_scores')
-      .select('client_id,player,total,combo,rounds,lang,created_at')
-      .order('total', { ascending: false }).limit(limit || 8)
+    /* 用服务端视图 JOIN 玩家档案：名字一改，历史成绩全部同步显示，无需重打 */
+    cloud.database.rpc('declaude_board', { p_limit: limit || 8 })
       .then(function(res){ cb(res && !res.error && res.data ? res.data : []); }, function(){ cb([]); });
   } catch (e) { cb([]); }
 }
@@ -2374,6 +2382,7 @@ function savePlayerName(){
   if (!v){ toast(nameTxt('empty')); return; }
   S.playerName = v;
   store.set('declaude_name', v);
+  cloudSaveName(v);
   refreshNameUI();
   toast(nameTxt('saved'));
   try { inp.blur(); } catch (e) {}
@@ -2873,7 +2882,8 @@ function init(){
     startScreen.classList.add('hidden');
     introScreen.classList.remove('hidden');
   }
-  /* 云服务：拉取全球战绩榜 + 聚合后的全部玩家弹幕墙 */
+  /* 云服务：本地已有昵称则同步一次档案（兼容旧版本填过名字的用户），再拉榜单 */
+  if (S.playerName) cloudSaveName(S.playerName);
   cloudFetchBoard(renderCloudBoard);
   cloudFetchRoasts(function(rows){
     if (!rows || !rows.length) return;
