@@ -1990,7 +1990,8 @@ function shareURL(){
     u.searchParams.set('d', Math.round(S.total));
     u.searchParams.set('c', S.maxCombo);
     u.searchParams.set('r', S.rounds);
-    if (S.lang !== 'zh') u.searchParams.set('lang', S.lang); else u.searchParams.delete('lang');
+    /* 英文为默认，省略不写；其余语言显式写入分享链接 */
+    if (S.lang !== 'en') u.searchParams.set('lang', S.lang); else u.searchParams.delete('lang');
     return u.toString();
   } catch(e){ return location.href; }
 }
@@ -2693,7 +2694,8 @@ if (window.ResizeObserver){ new ResizeObserver(resizeFx).observe(stage); }
 /* ============ init ============ */
 function init(){
   var q = new URLSearchParams(location.search);
-  var lang = normLang(q.get('lang')) || normLang(store.get('declaude_lang', '')) || normLang(navigator.language) || 'en';
+  /* 默认语言为英文：分享链接参数 > 用户主动选择 > 英文。不再跟随浏览器语言 */
+  var lang = normLang(q.get('lang')) || normLang(store.get('declaude_lang', '')) || 'en';
   var d = parseInt(q.get('d') || '0', 10) || 0;
   var c = parseInt(q.get('c') || '0', 10) || 0;
   var r = parseInt(q.get('r') || '0', 10) || 0;
