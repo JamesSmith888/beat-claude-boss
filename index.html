@@ -1991,10 +1991,22 @@ function showKORank(){
   label.textContent = rankTxt('label');
   val.textContent = rankTxt('pending');
   if (more) more.textContent = '›';
-  cloudFetchRank(S.best.total || S.total, function(res){
-    if (!res || !res.rank){ val.textContent = '—'; return; }
-    val.textContent = rankTxt('fmt').replace('{r}', fmt(res.rank)).replace('{n}', fmt(res.total_rows || 0));
-  });
+  /* 排名从榜单同一次查询派生，与开始页/完整榜单永远一致；
+     极端竞态（刚提交的成绩尚未入库）时兜底走 rank_of。 */
+  cloudFetchBoard(function(rows){
+    var mine = null;
+    for (var i = 0; i < rows.length; i++){
+      if (rows[i].client_id === CLIENT_ID){ mine = rows[i]; break; }
+    }
+    if (mine){
+      val.textContent = rankTxt('fmt').replace('{r}', fmt(mine.rank)).replace('{n}', fmt(mine.players || 0));
+      return;
+    }
+    cloudFetchRank(S.best.total || S.total, function(res){
+      if (!res || !res.rank){ val.textContent = '—'; return; }
+      val.textContent = rankTxt('fmt').replace('{r}', fmt(res.rank)).replace('{n}', fmt(res.total_rows || 0));
+    });
+  }, 50);
 }
 /* 完整榜单弹窗：从结算排名条 / 首页“更多”进入，拉 TOP 50 并高亮自己的行 */
 function renderBoard(rows){
@@ -2010,7 +2022,7 @@ function renderBoard(rows){
   for (var i = 0; i < rows.length; i++){
     var mine = rows[i].client_id && rows[i].client_id === CLIENT_ID;
     html += '<div class="board-row' + (mine ? ' mine' : '') + '">' +
-      '<span class="br-rank">#' + (i + 1) + '</span>' +
+      '<span class="br-rank">#' + (rows[i].rank || (i + 1)) + '</span>' +
       '<span class="br-flag"></span>' +
       '<span class="br-name">' + (mine ? rankTxt('you') + ' · ' : '') + '</span>' +
       '<span class="br-score">' + fmt(rows[i].total || 0) + '</span>' +
