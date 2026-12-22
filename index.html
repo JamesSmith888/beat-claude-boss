@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;background:#0d0709;color:#fff3e6;font-family:"Pin
 button,select{font-family:inherit}
 .hidden{display:none!important}
 
-#app{position:relative;height:100vh;height:100dvh;width:100%;display:flex;flex-direction:column;overflow:hidden;
+#app{--top-safe:clamp(84px,15vh,116px);position:relative;height:100vh;height:100dvh;width:100%;display:flex;flex-direction:column;overflow:hidden;
   background:radial-gradient(120% 80% at 50% 32%,#3c1219 0%,#1c0a0e 55%,#0c0608 100%)}
 
 /* ---------- background ---------- */
@@ -54,7 +54,8 @@ button,select{font-family:inherit}
 #fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 #bossWrap{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-#bossInner{height:100%;max-height:min(100%,640px);display:flex;align-items:flex-end;justify-content:center;will-change:transform}
+/* 人物高度扣除顶部气泡预留带：头顶始终落在预留带下沿，气泡在其上方展开，互不遮挡 */
+#bossInner{height:calc(100% - var(--top-safe));max-height:calc(min(100%,640px));display:flex;align-items:flex-end;justify-content:center;will-change:transform}
 #boss{height:100%;width:auto;max-width:94vw;display:block;overflow:visible;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55));transition:filter .25s}
 #boss[data-broken="1"]{filter:drop-shadow(0 0 20px rgba(255,210,63,.65)) drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 #boss #poseIdle,#boss #poseHit,#boss #poseKo,#boss #poseKo2,#boss #poseKo3,#boss #poseKo4,#boss #poseDemon,#boss #poseClown,#boss #poseButt,#boss #poseTaunt{opacity:0;transition:opacity .04s}
@@ -86,6 +87,8 @@ button,select{font-family:inherit}
 
 #bubble{position:absolute;left:50%;top:1.5%;z-index:7;transform:translate(-50%,-100%);max-width:86%;padding:8px 14px;border-radius:16px;background:#fff3e6;color:#1a0a0e;font-weight:900;font-size:14px;line-height:1.35;text-align:center;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
   box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.4);white-space:normal}
+#bubble.tight{font-size:12.5px;padding:6px 11px;line-height:1.3;max-width:78%}
+#bubble.tight .b-tag{font-size:9.5px;padding:2px 6px}
 #bubble .b-tag{font-style:normal;background:#1a0a0e;color:#ffd23f;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:6px;white-space:nowrap;letter-spacing:.3px}
 #bubble::after{content:"";position:absolute;left:50%;bottom:-8px;width:16px;height:16px;background:#fff3e6;transform:translateX(-50%) rotate(45deg);border-radius:3px}
 
@@ -229,6 +232,16 @@ button,select{font-family:inherit}
 .cloud-board .cb-row .cb-rank{color:#ff8a5c;flex:0 0 auto}
 .cloud-board .cb-row .cb-val{color:#7ff3e0;font-variant-numeric:tabular-nums}
 .cloud-board .cb-empty{font-size:11.5px;color:#c9a9a0;font-weight:600}
+.wall-entry{display:block;width:100%;margin-top:8px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,138,92,.5);color:#ff8a5c;font-weight:800;font-size:12.5px;cursor:pointer;background:rgba(255,138,92,.07)}
+.wall-entry:hover{background:rgba(255,138,92,.16)}
+.wall-card{width:min(520px,100%);max-height:calc(100dvh - 60px);display:flex;flex-direction:column}
+.wall-desc{font-size:12px;color:#c9a79e;font-weight:600;line-height:1.5;margin:2px 0 12px;text-align:left}
+.wall-list{overflow-y:auto;text-align:left;display:flex;flex-direction:column;gap:7px;padding-right:3px}
+.wall-row{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,210,63,.14)}
+.wall-row .wr-rank{flex:0 0 auto;font-size:11px;font-weight:900;color:#ff8a5c;min-width:26px}
+.wall-row .wr-text{flex:1 1 auto;font-size:13px;font-weight:700;color:#ffe9c9;line-height:1.5;word-break:break-word}
+.wall-row .wr-n{flex:0 0 auto;font-size:12px;font-weight:900;color:#7ff3e0;background:rgba(127,243,224,.1);border-radius:999px;padding:2px 8px}
+.wall-empty{font-size:12.5px;color:#c9a79e;font-weight:600;text-align:center;padding:22px 8px;line-height:1.6}
 .disclaimer{font-size:10.5px;color:#7d615c;margin:12px 0 0;line-height:1.55}
 
 .btn{border:0;border-radius:16px;padding:13px 18px;font-weight:900;font-size:16px;cursor:pointer;transition:transform .08s;touch-action:manipulation;line-height:1.3}
@@ -292,6 +305,7 @@ button,select{font-family:inherit}
   .ko-title{font-size:36px}
 }
 @media (max-height:640px){
+  #app{--top-safe:clamp(64px,13vh,84px)}
   .item{min-height:58px;padding:4px 3px}
   .item .nm{min-height:1.2em}
   .item .ico{font-size:17px}
@@ -303,7 +317,7 @@ button,select{font-family:inherit}
   #hud{grid-column:1/-1;grid-row:1;max-width:none;margin:0;padding:12px 20px 8px}
   #stage{grid-column:1;grid-row:2}
   #dock{grid-column:2;grid-row:2;width:auto;max-width:none;margin:0;padding:18px 16px;border-left:2px solid #4a2530;background:rgba(12,6,8,.55);overflow-y:auto;gap:10px}
-  #bossInner{max-height:min(100%,760px)}
+  #bossInner{max-height:calc(min(100%,760px))}
   #boss{max-width:min(100%,620px)}
   .items{grid-template-columns:repeat(2,1fr)}
   .item{min-height:76px}
@@ -489,6 +503,7 @@ button,select{font-family:inherit}
         <div class="cb-title" id="cbTitle">🌍 GLOBAL TOP</div>
         <div id="cbList"></div>
       </div>
+      <button class="wall-entry" id="btnWall" tabindex="-1">💬 <span id="wallEntryLabel"></span></button>
       <button id="btnReplayIntro" class="linkbtn" tabindex="-1" data-i18n="replayIntro"></button>
       <p class="disclaimer" data-i18n="disclaimer"></p>
     </div>
@@ -522,6 +537,14 @@ button,select{font-family:inherit}
     </div>
   </div>
 
+  <div id="wallModal" class="overlay hidden">
+    <div class="card wall-card">
+      <div class="share-head"><h3 id="wallTitle"></h3><button id="btnCloseWall" class="xbtn" tabindex="-1">✕</button></div>
+      <p class="wall-desc" id="wallDesc"></p>
+      <div class="wall-list" id="wallList"></div>
+    </div>
+  </div>
+
   <div id="shareModal" class="overlay hidden">
     <div class="card">
       <div class="share-head"><h3 data-i18n="shareTitle"></h3><button id="btnCloseShare" class="xbtn" tabindex="-1">✕</button></div>
@@ -544,6 +567,30 @@ button,select{font-family:inherit}
   </div>
 </div>
 
+<script>
+/* 访客埋点：记录一次页面访问，失败静默，绝不阻塞游戏 */
+(function(){
+  try {
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var payload = {
+      lang: navigator.language || '',
+      screen: (screen.width || 0) + 'x' + (screen.height || 0),
+      ref: document.referrer || '',
+      page: location.pathname || '',
+      tz: tz
+    };
+    var data = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    if (navigator.sendBeacon) navigator.sendBeacon('/api/track', data);
+    else {
+      var x = new XMLHttpRequest();
+      x.open('POST', '/api/track', true);
+      x.setRequestHeader('Content-Type', 'application/json');
+      x.send(JSON.stringify(payload));
+    }
+  } catch (e) {}
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 <script>
 (function(){
@@ -611,6 +658,39 @@ function renderSupport(){
 function openSupport(){ renderSupport(); $('#supportModal').classList.remove('hidden'); }
 function closeSupport(){ $('#supportModal').classList.add('hidden'); }
 
+/* ============ 玩家弹幕墙（全用户聚合，相同文案计数 ×N） ============ */
+var WALL_I18N = {
+  zh: { title: '💬 玩家弹幕墙', desc: '所有玩家的心声，相同的话会合并并显示次数。点开看看谁和你骂得一样。', entry: '查看玩家弹幕墙', empty: '还没有人发言，来发第一条弹幕吧！' },
+  en: { title: '💬 Player Roast Wall', desc: 'What every player is saying — identical lines are merged with a count. See who rants like you.', entry: 'View roast wall', empty: 'No roasts yet — send the first one!' },
+  ru: { title: '💬 Стена реплик игроков', desc: 'Что говорят все игроки — одинаковые фразы объединяются со счётчиком.', entry: 'Открыть стену', empty: 'Пока нет реплик — будьте первым!' },
+  ja: { title: '💬 プレイヤーの弾幕ウォール', desc: '全プレイヤーの声。同じ文言は回数付きでまとめられます。', entry: '弾幕ウォールを見る', empty: 'まだ投稿がありません。最初の一言を！' },
+  ko: { title: '💬 플레이어 벽', desc: '모든 플레이어의 외침. 같은 문구는 횟수와 함께 합쳐집니다.', entry: '벽 보기', empty: '아직 글이 없어요. 첫 번째를 남겨보세요!' },
+  es: { title: '💬 Muro de reclamos', desc: 'Lo que dicen todos los jugadores: las frases iguales se agrupan con su conteo.', entry: 'Ver el muro', empty: 'Aún no hay mensajes — ¡sé el primero!' },
+  pt: { title: '💬 Mural de reclamos', desc: 'O que todos os jogadores dizem — frases iguais são agrupadas com contagem.', entry: 'Ver o mural', empty: 'Ainda não há mensagens — seja o primeiro!' },
+  fr: { title: '💬 Mur des répliques', desc: 'Ce que disent tous les joueurs — les phrases identiques sont regroupées avec un compteur.', entry: 'Voir le mur', empty: 'Aucun message — soyez le premier !' },
+  de: { title: '💬 Wand der Sprüche', desc: 'Was alle Spieler sagen — identische Zeilen werden mit Zähler zusammengefasst.', entry: 'Wand ansehen', empty: 'Noch keine Sprüche — mach den Anfang!' }
+};
+function wallTxt(key){ var d = WALL_I18N[S.lang] || WALL_I18N.en; return d[key] || WALL_I18N.en[key]; }
+function renderWall(){
+  var el = $('#wallList'); if (!el) return;
+  $('#wallTitle').textContent = wallTxt('title');
+  $('#wallDesc').textContent = wallTxt('desc');
+  $('#btnCloseWall').textContent = wallTxt('close') || '✕';
+  var entry = $('#wallEntryLabel'); if (entry) entry.textContent = wallTxt('entry') + (S.wall.length ? ' (' + S.wall.length + ')' : '');
+  if (!S.wall.length){ el.innerHTML = '<div class="wall-empty">' + wallTxt('empty') + '</div>'; return; }
+  var html = '';
+  for (var i = 0; i < S.wall.length; i++){
+    var o = S.wall[i];
+    html += '<div class="wall-row"><span class="wr-rank">#' + (i + 1) + '</span>' +
+      '<span class="wr-text"></span><span class="wr-n">×' + (o.n || 1) + '</span></div>';
+  }
+  el.innerHTML = html;
+  var textEls = el.querySelectorAll('.wr-text');
+  for (var j = 0; j < textEls.length; j++) textEls[j].textContent = S.wall[j].text;
+}
+function openWall(){ renderWall(); $('#wallModal').classList.remove('hidden'); }
+function closeWall(){ $('#wallModal').classList.add('hidden'); }
+
 /* 匿名设备标识：仅用于区分客户端，不参与任何权限判定 */
 var CLIENT_ID = (function(){
   var id = null;
@@ -652,9 +732,7 @@ function cloudFetchBoard(cb){
 function cloudFetchRoasts(cb){
   if (!cloud) { cb([]); return; }
   try {
-    cloud.database.from('declaude_roasts')
-      .select('text,lang,created_at')
-      .order('created_at', { ascending: false }).limit(40)
+    cloud.database.rpc('declaude_roast_wall')
       .then(function(res){ cb(res && !res.error && res.data ? res.data : []); }, function(){ cb([]); });
   } catch (e) { cb([]); }
 }
@@ -892,7 +970,7 @@ var bubbleEl = $('#bubble'), comboBadge = $('#comboBadge'), comboNum = $('#combo
 var ultBanner = $('#ultBanner'), barrageEl = $('#barrage'), dmgLayer = $('#dmgLayer'), flashEl = $('#flash');
 var rageFill = $('#rageFill'), ragePct = $('#ragePct'), ultBtn = $('#ultBtn');
 var itemsEl = $('#items'), quickRow = $('#quickRow'), roastInput = $('#roastInput'), roastBtn = $('#roastBtn');
-var startScreen = $('#startScreen'), koScreen = $('#koScreen'), shareModal = $('#shareModal'), supportModal = $('#supportModal');
+var startScreen = $('#startScreen'), koScreen = $('#koScreen'), shareModal = $('#shareModal'), supportModal = $('#supportModal'), wallModal = $('#wallModal');
 var challengeEl = $('#challenge'), bestText = $('#bestText'), toastEl = $('#toast');
 var introScreen = $('#introScreen'), rapList = $('#rapList'), atkLayer = $('#atkLayer');
 var koStamp = $('#koStamp'), koStampTitle = $('#koStampTitle'), koStampSub = $('#koStampSub');
@@ -922,6 +1000,7 @@ var S = {
   total: 0, punches: 0, ults: 0, rounds: 0, roundDmg: 0, roundT: 0, playT: 0,
   best: store.get('declaude_best', { total: 0, combo: 0, rounds: 0 }),
   roasts: store.get('declaude_roasts', []),
+  wall: [],
   muted: store.get('declaude_muted', false),
   lastBarrage: '', challenge: null
 };
@@ -1086,10 +1165,26 @@ function bubble(text, dur, weak){
   var img = bossEl.querySelector('.av-' + face) || bossEl.querySelector('.av-idle');
   var ir = img ? img.getBoundingClientRect() : bossInner.getBoundingClientRect();
   var ax = ir.left - sr.left + ir.width * (face === 'demon' || face === 'clown' || face.indexOf('ko') === 0 ? .32 : .5);
-  var ay = ir.top - sr.top - 10;
-  bubbleEl.style.left = clamp(ax, 110, Math.max(110, sr.width - 110)) + 'px';
-  bubbleEl.style.top = clamp(ay, 68, Math.max(68, sr.height - 70)) + 'px';
+  /* 布局层已为气泡预留了舞台顶部空间(--top-safe)，人物头顶正好落在预留带下沿。
+     气泡底边锚定头顶、向上弹入预留带：既不越出舞台，也不会压住人物头部。 */
+  var headTop = ir.top - sr.top;                        /* 人物头顶 = 预留带下沿 */
+  var anchor = headTop - 8;                             /* 气泡底边贴头顶，留 8px 呼吸 */
+  /* 先显示再量尺寸：文案/语言不同高度不同。正常情况下预留带足够容纳；
+     仅当极端超长文案超出预留带时，才收紧字号并把顶边钳回舞台内（防御性兜底）。 */
   bubbleEl.classList.remove('hidden');
+  bubbleEl.classList.remove('tight');
+  var bh = bubbleEl.offsetHeight, bw = bubbleEl.offsetWidth;
+  /* 顶边 = 底边 - 气泡高。预留带高约等于 headTop，正常文案 bh < headTop 时，
+     底边锚在头顶、顶边自然落在带内，两个约束同时满足。 */
+  var top = anchor;
+  if (top - bh < 6){                                    /* 极端超长文案：顶边会越界 */
+    bubbleEl.classList.add('tight');                    /* 先收紧字号 */
+    bh = bubbleEl.offsetHeight; bw = bubbleEl.offsetWidth;
+    top = Math.max(anchor, bh + 6);                     /* 仍超则保顶边 6px（兜底优先不越界） */
+  }
+  var half = bw / 2 + 8;
+  bubbleEl.style.left = clamp(ax, half, Math.max(half, sr.width - half)) + 'px';
+  bubbleEl.style.top = top + 'px';
   bubbleEl.animate([
     { transform: 'translate(-50%, calc(-100% + 10px)) scale(.72)', opacity: 0 },
     { transform: 'translate(-50%, -100%) scale(1.06)', opacity: 1, offset: .6 },
@@ -1167,9 +1262,14 @@ function spawnBarrage(text, opts){
   a.onfinish = function(){ el.remove(); };
 }
 var lastBarrageAt = 0;
+function wallText(entry){
+  if (!entry) return '';
+  return entry.text + (entry.n > 1 ? '  ×' + entry.n : '');
+}
 function pickBarrage(){
   var r = Math.random();
-  if (S.roasts.length && r < .22) return pick(S.roasts);
+  if (S.wall.length && r < .34) return wallText(pick(S.wall));
+  if (S.roasts.length && r < .40) return pick(S.roasts);
   if (r < .62){
     var voices = REAL_VOICES_I18N[S.lang] || REAL_VOICES_I18N.en;
     var v = pick(voices), tries = 0;
@@ -2245,6 +2345,7 @@ function applyLang(lang){
   if (!shareModal.classList.contains('hidden')) buildCard();
   var sLabel = $('#btnSupport .support-label'); if (sLabel) sLabel.textContent = supportTxt('label');
   if (!supportModal.classList.contains('hidden')) renderSupport();
+  renderWall();
   store.set('declaude_lang', S.lang);
   updateCombo(); updateHud();
 }
@@ -2508,6 +2609,9 @@ $$('#socialShare .soc').forEach(function(b){
 $('#btnSupport').addEventListener('click', openSupport);
 $('#btnCloseSupport').addEventListener('click', closeSupport);
 supportModal.addEventListener('pointerdown', function(e){ if (e.target === supportModal) closeSupport(); });
+$('#btnWall').addEventListener('click', openWall);
+$('#btnCloseWall').addEventListener('click', closeWall);
+$('#wallModal').addEventListener('pointerdown', function(e){ if (e.target === wallModal) closeWall(); });
 $('#btnSound').addEventListener('click', toggleSound);
 $('#btnSound2').addEventListener('click', toggleSound);
 roastBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); submitRoast(); });
@@ -2522,6 +2626,13 @@ function submitRoast(){
   S.roasts.unshift(v);
   S.roasts = S.roasts.slice(0, 6);
   store.set('declaude_roasts', S.roasts);
+  /* 本地即时更新聚合墙：相同文案计数 +1，否则新增一条 */
+  var found = null;
+  for (var i = 0; i < S.wall.length; i++){ if (S.wall[i].text === v){ found = S.wall[i]; break; } }
+  if (found) found.n = (found.n || 1) + 1;
+  else S.wall.push({ text: v, n: 1 });
+  S.wall.sort(function(a, b){ return (b.n || 1) - (a.n || 1); });
+  renderWall();
   cloudPushRoast(v);
   roastInput.value = '';
   playerActed();
@@ -2570,7 +2681,8 @@ window.addEventListener('keydown', function(e){
     if (!S.running) startGame();
     else if (S.over){ if (!koScreen.classList.contains('hidden')) nextRound(); else openKOPanel(); }
   } else if (e.key === 'Escape'){
-    if (!supportModal.classList.contains('hidden')) closeSupport();
+    if (!wallModal.classList.contains('hidden')) closeWall();
+    else if (!supportModal.classList.contains('hidden')) closeSupport();
     else if (!shareModal.classList.contains('hidden')) closeShare();
   }
 });
@@ -2599,14 +2711,16 @@ function init(){
     startScreen.classList.add('hidden');
     introScreen.classList.remove('hidden');
   }
-  /* 云服务：拉取全球战绩榜；把云端最新吐槽并入本地弹幕池 */
+  /* 云服务：拉取全球战绩榜 + 聚合后的全部玩家弹幕墙 */
   cloudFetchBoard(renderCloudBoard);
   cloudFetchRoasts(function(rows){
     if (!rows || !rows.length) return;
-    var seen = {}, merged = [];
-    rows.forEach(function(o){
-      if (o.text && !seen[o.text]){ seen[o.text] = 1; merged.push(o.text); }
+    S.wall = rows.filter(function(o){ return o.roast_text; }).map(function(o){
+      return { text: o.roast_text, n: o.n || 1 };
     });
+    renderWall();
+    var seen = {}, merged = [];
+    S.wall.forEach(function(o){ if (!seen[o.text]){ seen[o.text] = 1; merged.push(o.text); } });
     S.roasts = merged.slice(0, 6).concat(S.roasts.filter(function(v){ return !seen[v]; })).slice(0, 6);
   });
   requestAnimationFrame(loop);
