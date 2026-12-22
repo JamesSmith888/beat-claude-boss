@@ -231,10 +231,17 @@ button,select{font-family:inherit}
 .cloud-board .cb-row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:#ffe9c9;line-height:1.7}
 .cloud-board .cb-row .cb-rank{color:#ff8a5c;flex:0 0 auto}
 .cloud-board .cb-row .cb-flag{font-weight:400;font-size:13px;margin-left:2px}
+.cloud-board .cb-row .cb-name{color:#ffe9c9;font-weight:800;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 .cloud-board .cb-row .cb-val{color:#7ff3e0;font-variant-numeric:tabular-nums}
 .cloud-board .cb-empty{font-size:11.5px;color:#c9a9a0;font-weight:600}
 .wall-entry{display:block;width:100%;margin-top:8px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,138,92,.5);color:#ff8a5c;font-weight:800;font-size:12.5px;cursor:pointer;background:rgba(255,138,92,.07)}
 .wall-entry:hover{background:rgba(255,138,92,.16)}
+.name-row{display:flex;gap:6px;margin-top:8px}
+.name-input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid #5a2a33;border-radius:10px;padding:8px 10px;color:#ffe9c9;font-weight:700;font-size:12.5px;outline:none}
+.name-input:focus{border-color:#ffd23f}
+.name-input::placeholder{color:#a4807a}
+.name-btn{flex:none;border:1px solid #ffd23f;border-radius:10px;padding:8px 12px;background:rgba(255,210,63,.1);color:#ffd23f;font-weight:900;font-size:12.5px;cursor:pointer}
+.name-btn:hover{background:rgba(255,210,63,.2)}
 .wall-card{width:min(520px,100%);max-height:calc(100dvh - 60px);display:flex;flex-direction:column}
 .wall-desc{font-size:12px;color:#c9a79e;font-weight:600;line-height:1.5;margin:2px 0 12px;text-align:left}
 .wall-list{overflow-y:auto;text-align:left;display:flex;flex-direction:column;gap:7px;padding-right:3px}
@@ -265,6 +272,9 @@ button,select{font-family:inherit}
 .ko-sub{font-size:13.5px;font-weight:800;color:#dcc3ba;margin:8px 0 4px;line-height:1.5}
 .ko-stats{font-size:12.5px;font-weight:700;color:#b99b93;margin:0 0 14px;line-height:1.5}
 .ko-btns{display:flex;flex-direction:column;gap:9px}
+.ko-rank{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 2px;padding:9px 12px;border:1px solid rgba(255,210,63,.4);border-radius:12px;background:rgba(255,210,63,.08)}
+.ko-rank .kr-label{font-size:12px;font-weight:800;color:#ffe9c9}
+.ko-rank .kr-val{font-size:15px;font-weight:900;color:#ffd23f}
 .btn:disabled{filter:grayscale(.6);opacity:.55;cursor:not-allowed;animation:none}
 .perks{margin:0 0 12px;text-align:left}
 .perks-title{font-size:11.5px;font-weight:900;color:#ffd23f;letter-spacing:.5px;margin:0 0 6px;text-align:center}
@@ -505,6 +515,10 @@ button,select{font-family:inherit}
         <div id="cbList"></div>
       </div>
       <button class="wall-entry" id="btnWall" tabindex="-1">💬 <span id="wallEntryLabel"></span></button>
+      <div class="name-row">
+        <input id="nameInput" class="name-input" maxlength="12" tabindex="-1" aria-label="player name" />
+        <button id="btnName" class="name-btn" tabindex="-1"></button>
+      </div>
       <button id="btnReplayIntro" class="linkbtn" tabindex="-1" data-i18n="replayIntro"></button>
       <p class="disclaimer" data-i18n="disclaimer"></p>
     </div>
@@ -517,6 +531,7 @@ button,select{font-family:inherit}
       <h2 class="ko-title" data-i18n="koTitle"></h2>
       <p class="ko-sub" id="koSub"></p>
       <p class="ko-stats" id="koStats"></p>
+      <div class="ko-rank hidden" id="koRank"><span class="kr-label" id="krLabel"></span><b class="kr-val" id="krVal"></b></div>
       <div class="perks" id="perkBox">
         <div class="perks-title" data-i18n="perkTitle"></div>
         <div class="perk-list" id="perkList"></div>
@@ -707,7 +722,8 @@ function cloudPushScore(best){
   if (!cloud) return;
   try {
     cloud.database.from('declaude_scores').insert({
-      client_id: CLIENT_ID, total: Math.round(best.total || 0),
+      client_id: CLIENT_ID, player: S.playerName || null,
+      total: Math.round(best.total || 0),
       combo: Math.round(best.combo || 0), rounds: Math.round(best.rounds || 0),
       lang: S.lang || 'zh'
     }).then(function(){}, function(){});
@@ -725,10 +741,21 @@ function cloudFetchBoard(cb){
   if (!cloud) { cb([]); return; }
   try {
     cloud.database.from('declaude_scores')
-      .select('total,combo,rounds,lang,created_at')
+      .select('player,total,combo,rounds,lang,created_at')
       .order('total', { ascending: false }).limit(8)
       .then(function(res){ cb(res && !res.error && res.data ? res.data : []); }, function(){ cb([]); });
   } catch (e) { cb([]); }
+}
+/* 查询当前总伤害在全球榜的排名（服务端函数计算，不拉全表） */
+function cloudFetchRank(total, cb){
+  if (!cloud || !(total > 0)) { cb(null); return; }
+  try {
+    cloud.database.rpc('declaude_rank_of', { p_total: Math.round(total) })
+      .then(function(res){
+        if (res && !res.error && res.data && res.data.length) cb(res.data[0]);
+        else cb(null);
+      }, function(){ cb(null); });
+  } catch (e) { cb(null); }
 }
 function cloudFetchRoasts(cb){
   if (!cloud) { cb([]); return; }
@@ -1003,7 +1030,8 @@ var S = {
   roasts: store.get('declaude_roasts', []),
   wall: [],
   muted: store.get('declaude_muted', false),
-  lastBarrage: '', challenge: null
+  lastBarrage: '', challenge: null,
+  playerName: store.get('declaude_name', '')
 };
 var ITEM_ELS = [];
 var RUSH_WIN = 1200;
@@ -1917,12 +1945,36 @@ function renderPerkBar(){
   perkBar.innerHTML = html;
   perkBar.classList.toggle('hidden', !html);
 }
+var RANK_I18N = {
+  zh: { label: '🌍 你的全球排名', fmt: '第 {r} 名 / 共 {n} 人', pending: '排名计算中…' },
+  en: { label: '🌍 Your global rank', fmt: '#{r} of {n} players', pending: 'Calculating rank…' },
+  ru: { label: '🌍 Ваш мировой ранг', fmt: '#{r} из {n}', pending: 'Вычисление…' },
+  ja: { label: '🌍 あなたの世界ランク', fmt: '{n} 人中 {r} 位', pending: 'ランク計算中…' },
+  ko: { label: '🌍 내 세계 순위', fmt: '{n}명 중 {r}위', pending: '순위 계산 중…' },
+  es: { label: '🌍 Tu rango mundial', fmt: '#{r} de {n}', pending: 'Calculando…' },
+  pt: { label: '🌍 Seu ranking mundial', fmt: '#{r} de {n}', pending: 'Calculando…' },
+  fr: { label: '🌍 Votre rang mondial', fmt: '#{r} sur {n}', pending: 'Calcul…' },
+  de: { label: '🌍 Dein Weltrang', fmt: '#{r} von {n}', pending: 'Berechne…' }
+};
+function rankTxt(k){ var d = RANK_I18N[S.lang] || RANK_I18N.en; return d[k] || RANK_I18N.en[k]; }
+function showKORank(){
+  var box = $('#koRank'), label = $('#krLabel'), val = $('#krVal');
+  if (!box || !label || !val) return;
+  box.classList.remove('hidden');
+  label.textContent = rankTxt('label');
+  val.textContent = rankTxt('pending');
+  cloudFetchRank(S.best.total || S.total, function(res){
+    if (!res || !res.rank){ val.textContent = '—'; return; }
+    val.textContent = rankTxt('fmt').replace('{r}', fmt(res.rank)).replace('{n}', fmt(res.total_rows || 0));
+  });
+}
 function fillKO(){
   koSub.textContent = t('koSub', { n: S.round });
   koStats.textContent = t('koStats', { d: fmt(S.roundDmg), t: Math.max(1, Math.round(S.roundT)), c: S.maxCombo });
   if (!S.perkOffer || !S.perkOffer.length) S.perkOffer = rollPerks();
   renderPerks();
   updateNextBtn();
+  showKORank();
 }
 function nextRound(){
   S.round++;
@@ -2242,6 +2294,36 @@ function langFlag(lang){
   if (!cc) return '';
   return String.fromCodePoint(cc.charCodeAt(0) - 65 + 0x1F1E6, cc.charCodeAt(1) - 65 + 0x1F1E6);
 }
+/* 极简昵称系统：本地保存 + 随战绩写入榜单，无登录无密保 */
+var NAME_I18N = {
+  zh: { ph: '给自己起个名字上榜…', save: '保存', saved: '名字已保存！', empty: '先输入名字', ok: '✓ 已保存' },
+  en: { ph: 'Pick a name for the leaderboard…', save: 'Save', saved: 'Name saved!', empty: 'Enter a name first', ok: '✓ Saved' },
+  ru: { ph: 'Введите имя для рейтинга…', save: 'Сохранить', saved: 'Имя сохранено!', empty: 'Сначала введите имя', ok: '✓ Сохранено' },
+  ja: { ph: 'ランキング用の名前を入力…', save: '保存', saved: '名前を保存しました！', empty: '名前を入力してください', ok: '✓ 保存済み' },
+  ko: { ph: '랭킹에 표시할 이름…', save: '저장', saved: '이름 저장됨!', empty: '이름을 먼저 입력하세요', ok: '✓ 저장됨' },
+  es: { ph: 'Elige un nombre para el ranking…', save: 'Guardar', saved: '¡Nombre guardado!', empty: 'Escribe un nombre primero', ok: '✓ Guardado' },
+  pt: { ph: 'Escolha um nome para o ranking…', save: 'Salvar', saved: 'Nome salvo!', empty: 'Digite um nome primeiro', ok: '✓ Salvo' },
+  fr: { ph: 'Choisissez un nom pour le classement…', save: 'Enregistrer', saved: 'Nom enregistré !', empty: 'Saisissez d’abord un nom', ok: '✓ Enregistré' },
+  de: { ph: 'Name für die Rangliste wählen…', save: 'Speichern', saved: 'Name gespeichert!', empty: 'Zuerst einen Namen eingeben', ok: '✓ Gespeichert' }
+};
+function nameTxt(k){ var d = NAME_I18N[S.lang] || NAME_I18N.en; return d[k] || NAME_I18N.en[k]; }
+function refreshNameUI(){
+  var inp = $('#nameInput'), btn = $('#btnName');
+  if (!inp || !btn) return;
+  inp.placeholder = nameTxt('ph');
+  btn.textContent = S.playerName ? nameTxt('ok') : nameTxt('save');
+  if (document.activeElement !== inp) inp.value = S.playerName || '';
+}
+function savePlayerName(){
+  var inp = $('#nameInput');
+  var v = String(inp.value || '').trim().slice(0, 12);
+  if (!v){ toast(nameTxt('empty')); return; }
+  S.playerName = v;
+  store.set('declaude_name', v);
+  refreshNameUI();
+  toast(nameTxt('saved'));
+  try { inp.blur(); } catch (e) {}
+}
 function renderCloudBoard(rows){
   var box = $('#cloudBoard'), list = $('#cbList');
   if (!box || !list) return;
@@ -2251,14 +2333,18 @@ function renderCloudBoard(rows){
   } else {
     var html = '';
     for (var i = 0; i < rows.length; i++){
-      var r = rows[i];
       html += '<div class="cb-row"><span class="cb-rank">#' + (i + 1) + '<span class="cb-flag"></span></span>' +
-        '<span>' + fmt(r.total || 0) + ' · ' + (r.rounds || 0) + 'r</span>' +
-        '<span class="cb-val">' + (r.combo || 0) + 'x</span></div>';
+        '<span class="cb-name"></span>' +
+        '<span>' + fmt(rows[i].total || 0) + ' · ' + (rows[i].rounds || 0) + 'r</span>' +
+        '<span class="cb-val">' + (rows[i].combo || 0) + 'x</span></div>';
     }
     list.innerHTML = html;
     var flags = list.querySelectorAll('.cb-flag');
-    for (var j = 0; j < flags.length; j++) flags[j].textContent = langFlag(rows[j].lang);
+    var names = list.querySelectorAll('.cb-name');
+    for (var j = 0; j < flags.length; j++){
+      flags[j].textContent = langFlag(rows[j].lang);
+      names[j].textContent = rows[j].player ? String(rows[j].player).slice(0, 12) : '';
+    }
   }
   box.classList.remove('hidden');
 }
@@ -2355,6 +2441,7 @@ function applyLang(lang){
   renderPerkBar();
   if (!shareModal.classList.contains('hidden')) buildCard();
   var sLabel = $('#btnSupport .support-label'); if (sLabel) sLabel.textContent = supportTxt('label');
+  refreshNameUI();
   if (!supportModal.classList.contains('hidden')) renderSupport();
   renderWall();
   store.set('declaude_lang', S.lang);
@@ -2622,6 +2709,8 @@ $('#btnCloseSupport').addEventListener('click', closeSupport);
 supportModal.addEventListener('pointerdown', function(e){ if (e.target === supportModal) closeSupport(); });
 $('#btnWall').addEventListener('click', openWall);
 $('#btnCloseWall').addEventListener('click', closeWall);
+$('#btnName').addEventListener('click', savePlayerName);
+$('#nameInput').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); savePlayerName(); } e.stopPropagation(); });
 $('#wallModal').addEventListener('pointerdown', function(e){ if (e.target === wallModal) closeWall(); });
 $('#btnSound').addEventListener('click', toggleSound);
 $('#btnSound2').addEventListener('click', toggleSound);

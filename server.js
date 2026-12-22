@@ -1,8 +1,10 @@
 'use strict';
 /*
  * Beat the Claude Boss — traffic monitor + static host
- * Zero dependencies. Single port. Data stored in a local JSON file.
- * Env: PORT (port to bind), ADMIN_KEY (panel access key, default below).
+ * Single port. Visitor data persisted in MySQL (external test DB), with a
+ * local JSON fallback only if the DB is unreachable.
+ * Env: PORT, ADMIN_KEY, CLOUD_ENDPOINT, CLOUD_KEY
+ * (cloud credentials are loaded from .env at runtime, never committed).
  */
 var http = require('http');
 var fs = require('fs');
@@ -18,7 +20,27 @@ var GEO_FILE = path.join(DATA_DIR, 'geo.json');
 var MAX_RECORDS = 20000;
 
 var STARTED_AT = Date.now();
-var VERSION = '1.0.0';
+var VERSION = '1.1.0';
+
+/* ---------- .env loader (zero-dep, KEY=VALUE lines) ---------- */
+function loadEnv(file) {
+  try {
+    var txt = fs.readFileSync(file, 'utf8');
+    txt.split(/\r?\n/).forEach(function (line) {
+      var m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
+      if (m && !Object.prototype.hasOwnProperty.call(process.env, m[1])) {
+        process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+      }
+    });
+  } catch (e) {}
+}
+loadEnv(path.join(ROOT, '.env'));
+
+/* ---------- Cloud database data-plane (same engine as the leaderboard) ---------- */
+var CLOUD_ENDPOINT = process.env.CLOUD_ENDPOINT || '';   /* e.g. https://<app>.app.workbuddy.host */
+var CLOUD_KEY = process.env.CLOUD_KEY || '';             /* publishable key from publicConfig */
+var CLOUD_TABLE = 'declaude_visits';
+var dbReady = false;
 
 /* ---------- persistence ---------- */
 if (!fs.existsSync(DATA_DIR)) { try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {} }
@@ -36,6 +58,68 @@ function scheduleSave() {
     try { fs.writeFileSync(DATA_FILE, JSON.stringify(visits)); } catch (e) {}
     try { fs.writeFileSync(GEO_FILE, JSON.stringify(geoCache)); } catch (e) {}
   }, 400);
+}
+/* Low-level signed request to the cloud data-plane REST API. */
+function cloudFetch(pathAndQuery, method, body, cb) {
+  if (!CLOUD_ENDPOINT || !CLOUD_KEY) return cb(new Error('cloud config missing'), null);
+  var url = CLOUD_ENDPOINT.replace(/\/$/, '') + '/.cloud/database/rest/' + pathAndQuery;
+  var mod = url.indexOf('https://') === 0 ? require('https') : require('http');
+  var payload = body ? JSON.stringify(body) : null;
+  var req = mod.request(url, {
+    method: method || 'GET',
+    headers: {
+      'x-wb-webapp-access-key': CLOUD_KEY,
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    timeout: 8000
+  }, function (res) {
+    var buf = '';
+    res.on('data', function (c) { buf += c; if (buf.length > 2000000) req.destroy(); });
+    res.on('end', function () {
+      if (res.statusCode < 200 || res.statusCode >= 300) return cb(new Error('HTTP ' + res.statusCode + ' ' + buf.slice(0, 200)), null);
+      try { cb(null, JSON.parse(buf)); } catch (e) { cb(e, null); }
+    });
+  });
+  req.on('error', function (e) { cb(e, null); });
+  req.setTimeout(8000, function () { req.destroy(); });
+  if (payload) req.write(payload);
+  req.end();
+}
+/* Load historical visits on startup (survives sandbox rebuilds). */
+function loadFromDB(cb) {
+  if (!CLOUD_ENDPOINT || !CLOUD_KEY) return cb(false);
+  var q = 'declaude_visits?select=visited_at,ip,country,code,city,device,browser,os,lang,screen,ref,page,tz,is_refresh&order=visited_at.desc&limit=' + MAX_RECORDS;
+  cloudFetch(q, 'GET', null, function (err, rows) {
+    if (err || !Array.isArray(rows)) {
+      console.log('Cloud load failed, using local file: ' + (err && err.message));
+      return cb(false);
+    }
+    visits = rows.reverse().map(function (r) {
+      return {
+        t: Date.parse(r.visited_at) || Date.now(), ip: r.ip,
+        country: r.country, code: r.code, city: r.city,
+        device: r.device, browser: r.browser, os: r.os, lang: r.lang,
+        screen: r.screen, ref: r.ref, page: r.page, tz: r.tz, refresh: !!r.is_refresh
+      };
+    });
+    dbReady = true;
+    console.log('Loaded ' + visits.length + ' visits from cloud DB');
+    cb(true);
+  });
+}
+/* Persist a single visit to the cloud DB (async, non-blocking). */
+function persistVisit(rec) {
+  if (!dbReady || !CLOUD_ENDPOINT || !CLOUD_KEY) return;
+  var row = {
+    visited_at: new Date(rec.t).toISOString(), ip: rec.ip, country: rec.country,
+    code: rec.code, city: rec.city, device: rec.device, browser: rec.browser,
+    os: rec.os, lang: rec.lang, screen: rec.screen, ref: rec.ref, page: rec.page,
+    tz: rec.tz, is_refresh: !!rec.refresh
+  };
+  cloudFetch(CLOUD_TABLE, 'POST', row, function (err) {
+    if (err) console.log('Cloud insert failed: ' + err.message);
+  });
 }
 
 /* ---------- helpers ---------- */
@@ -170,6 +254,7 @@ function handleTrack(req, res) {
       visits.push(rec);
       if (visits.length > MAX_RECORDS) visits = visits.slice(-MAX_RECORDS);
       scheduleSave();
+      persistVisit(rec);               /* 持久化到云数据库，沙箱重建不丢 */
       json(res, 200, { ok: true });
     }
     if (geoCache[ip]) return commit(geoCache[ip]);
@@ -387,4 +472,8 @@ var server = http.createServer(function (req, res) {
 server.listen(PORT, '0.0.0.0', function () {
   console.log('Traffic monitor + game listening on 0.0.0.0:' + PORT);
   console.log('Panel: /admin?key=' + ADMIN_KEY);
+  /* 从云数据库加载历史访客；失败则继续用本地文件兜底，不影响服务 */
+  loadFromDB(function (ok) {
+    console.log(ok ? 'Persistence: cloud DB' : 'Persistence: local file fallback');
+  });
 });
