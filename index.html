@@ -215,8 +215,8 @@ button,select{font-family:inherit}
 .summon-fly .sf-txt b{font-size:14px;color:#fff3e6;font-weight:900}
 .summon-fly .sf-txt small{font-size:10.5px;color:var(--c,#ffd23f);font-weight:900}
 .summon-atk{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;z-index:2;will-change:transform,opacity;pointer-events:none}
-.summon-atk img{width:168px;height:168px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6)) drop-shadow(0 0 16px var(--c,#ffd23f))}
-.summon-atk .sa-name{margin-top:-12px;font-size:14px;font-weight:900;color:#fff3e6;background:rgba(14,7,9,.92);border:2px solid var(--c,#ffd23f);border-radius:999px;padding:1px 13px;white-space:nowrap;letter-spacing:.4px;text-shadow:0 2px 0 rgba(0,0,0,.6);box-shadow:0 0 14px var(--c,#ffd23f);pointer-events:none;transform:rotate(-3deg)}
+.summon-atk img{width:184px;height:184px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6)) drop-shadow(0 0 16px var(--c,#ffd23f))}
+.summon-atk .sa-name{margin-top:-14px;font-size:15px;font-weight:900;color:#fff3e6;background:rgba(14,7,9,.92);border:2px solid var(--c,#ffd23f);border-radius:999px;padding:1px 13px;white-space:nowrap;letter-spacing:.4px;text-shadow:0 2px 0 rgba(0,0,0,.6);box-shadow:0 0 14px var(--c,#ffd23f);pointer-events:none;transform:rotate(-3deg)}
 .summon-atk .sa-streak{position:absolute;left:50%;top:42%;width:240px;height:46px;margin:-23px 0 0 -120px;z-index:-1;pointer-events:none;border-radius:999px;opacity:.85;filter:blur(1px);background:linear-gradient(90deg,rgba(255,255,255,0) 0%,var(--c,#ffd23f) 55%,#fff3e6 100%),repeating-linear-gradient(0deg,rgba(255,255,255,0) 0 5px,rgba(255,255,255,.6) 5px 7px)}
 .summon-atk.from-right .sa-streak{transform:scaleX(-1)}
 .boo-stamp{position:absolute;transform:translate(-50%,-50%);font-size:22px;font-weight:900;pointer-events:none;will-change:transform,opacity;text-shadow:0 2px 0 rgba(0,0,0,.6)}
@@ -363,6 +363,11 @@ button,select{font-family:inherit}
 .perk-btn.dim{opacity:.35}
 .perk-btn{-webkit-appearance:none;appearance:none;box-sizing:border-box}
 .perk-hint{font-size:11px;font-weight:700;color:#c9a79e;line-height:1.4;margin:-1px 0 5px}
+.perk-btn .pk-ico{position:relative}
+.perk-btn .pk-x2{position:absolute;left:-5px;top:-7px;font-style:normal;font-size:9px;font-weight:900;line-height:1.55;color:#1a0a0e;background:#ffd23f;border-radius:6px;padding:0 4px;box-shadow:0 1px 0 rgba(0,0,0,.55)}
+.perk-btn.x2{border-color:#ffd23f;background:linear-gradient(180deg,#3d2a12,#241507)}
+.perk-btn.mix{border-color:#c48cff;background:linear-gradient(180deg,#2c1a3f,#180f24)}
+.perk-btn.mix .pk-ico{filter:drop-shadow(0 0 6px #c48cff)}
 .keyhint{display:none;text-align:center;font-size:10.5px;font-weight:700;color:#8d6b66;line-height:1.4}
 @media (hover:hover) and (pointer:fine){ .keyhint{display:block} }
 .share-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -1469,7 +1474,7 @@ var EXTRA2_PERKS_I18N = {
 /* v1.5: new perks (append after base 12 + EVENT 6 + EXTRA2 2) */
 var V15_PERKS_I18N = {"zh": [["重拳出击", "全伤害 ×1.22（可叠加，越叠越猛）"], ["连环拳", "每次出拳额外多打 1 拳（额外 60% 伤害，最多 3 层）"], ["连点加速", "长按/连点出拳间隔 -22%，连点升档更快（最多 3 层）"]], "en": [["Heavy Fists", "All damage ×1.22 (stackable)"], ["Combo Fists", "Each punch lands 1 extra fist (+60% damage, max 3 stacks)"], ["Rapid Taps", "Hold/tap interval -22% and faster rush tiers (max 3 stacks)"]], "ru": [["Тяжёлые кулаки", "Весь урон ×1.22 (складывается)"], ["Серия кулаков", "Каждый удар бьёт +1 кулаком (ещё 60% урона, до 3 стаков)"], ["Быстрые нажатия", "Интервал удержания/тапов -22%, быстрее рост серии (до 3 стаков)"]], "ja": [["重撃", "全ダメージ ×1.22（重複可）"], ["連撃拳", "1回の攻撃で追加の拳 +1（追加分は60%ダメージ、最大3段）"], ["連打加速", "長押し/連打の間隔 -22%、連打段階が早く上がる（最大3段）"]], "ko": [["강타", "모든 피해 ×1.22 (중첩 가능)"], ["연속 주먹", "한 번 칠 때 주먹 +1 추가 (추가분 60% 피해, 최대 3중첩)"], ["연타 가속", "길게 누르기/연타 간격 -22%, 연타 단계 상승 빨라짐 (최대 3중첩)"]], "es": [["Puños de hierro", "Todo el daño ×1.22 (acumulable)"], ["Puños múltiples", "Cada golpe añade 1 puño extra (+60% daño, máx. 3 acumulaciones)"], ["Toque veloz", "Intervalo de pulsación -22% y subida de combo más rápida (máx. 3)"]], "pt": [["Punhos pesados", "Todo o dano ×1.22 (acumulável)"], ["Punhos em série", "Cada golpe adiciona 1 punho extra (+60% dano, máx. 3 acúmulos)"], ["Toque rápido", "Intervalo de toque -22% e subida de combo mais rápida (máx. 3)"]], "fr": [["Poings lourds", "Tous les dégâts ×1.22 (cumulable)"], ["Poings en rafale", "Chaque coup ajoute 1 poing extra (+60% dégâts, max 3 cumuls)"], ["Frappe rapide", "Intervalle d'appui -22% et paliers de combo plus rapides (max 3)"]], "de": [["Schwere Fäuste", "Alle Schäden ×1.22 (stapelbar)"], ["Serienfäuste", "Jeder Schlag trifft 1 Mal extra (+60% Schaden, max. 3 Stapel)"], ["Schnelle Taps", "Halte-/Tipp-Intervall -22%, schnellere Rush-Stufen (max. 3)"]]};
 /* v1.5: summon allies + skill UI texts (9 langs) */
-var V15_I18N = {"zh": {"musk": "马斯克", "jensen": "黄仁勋", "trump": "川普", "altman": "奥特曼", "muskT": "X 连环炮", "jensenT": "显卡风暴", "trumpT": "行政令", "altmanT": "开放权重", "muskQ": "「断了 xAI 的访问？那我在 X 上骂到你们改名叫 Misanthropic。」", "jensenQ": "「有人想限制研究，这让我们很不解——显卡碾压，破防！」", "trumpQ": "「行政令签好了：联邦机构停用 Anthropic——封号、涨价、护盾全作废！」", "altmanQ": "「你们切断我们的 API？那我们干脆把权重开源了！」", "clearToast": "行政令生效：封号 / 涨价 / 护盾 全部作废！", "pickHint": "击破达里奥即可三选一强化", "pickPerk": "请选择一个强化", "pickedToast": "获得强化：{name}", "muskAtk": "星链飞踢", "jensenAtk": "显卡上勾拳", "trumpAtk": "关税下勾拳", "altmanAtk": "开放回旋踢"}, "en": {"musk": "Musk", "jensen": "Jensen Huang", "trump": "Trump", "altman": "Altman", "muskT": "X Barrage", "jensenT": "GPU Storm", "trumpT": "Executive Order", "altmanT": "Open Weights", "muskQ": "\"Cut off xAI? Then I'll post on X until you rename to Misanthropic.\"", "jensenQ": "\"Someone wants to limit research — we are puzzled. GPU crush: BROKEN!\"", "trumpQ": "\"Order signed: federal agencies, drop Anthropic — bans, price hikes and shields void!\"", "altmanQ": "\"You cut off our API? Fine — we're open-sourcing the weights!\"", "clearToast": "Executive order: ban / price hike / shield all voided!", "pickHint": "Knock Dario out, then pick 1 of 3 perks", "pickPerk": "Pick a perk first", "pickedToast": "Perk gained: {name}", "muskAtk": "Starlink Flying Kick", "jensenAtk": "GPU Uppercut", "trumpAtk": "Tariff Hook", "altmanAtk": "Open-Weight Spin Kick"}, "ru": {"musk": "Маск", "jensen": "Дженсен Хуанг", "trump": "Трамп", "altman": "Альтман", "muskT": "Залп в X", "jensenT": "Шторм GPU", "trumpT": "Указ", "altmanT": "Открытые веса", "muskQ": "«Отрезали xAI? Тогда я в X буду поливать вас, пока не переименуетесь в Misanthropic.»", "jensenQ": "«Кто-то хочет ограничить исследования — мы в недоумении. GPU-таран: ПРОБИТ!»", "trumpQ": "«Указ подписан: федеральные агентства, отключить Anthropic — баны, наценки и щиты отменяются!»", "altmanQ": "«Вы перекрыли нам API? Ладно — открываем веса!»", "clearToast": "Указ в силе: бан / наценка / щит отменены!", "pickHint": "Победи Дарио и выбери 1 из 3 улучшений", "pickPerk": "Сначала выбери улучшение", "pickedToast": "Получено улучшение: {name}", "muskAtk": "Удар «Старлинк»", "jensenAtk": "Апперкот GPU", "trumpAtk": "Хук пошлин", "altmanAtk": "Вертушка Open Weights"}, "ja": {"musk": "マスク", "jensen": "ジェンスン・フアン", "trump": "トランプ", "altman": "アルトマン", "muskT": "X 連投砲", "jensenT": "GPU ストーム", "trumpT": "大統領令", "altmanT": "オープンウェイト", "muskQ": "「xAI のアクセスを切った？なら X で Misanthropic に改名するまで叩くぞ。」", "jensenQ": "「研究を制限したいとは、我々には理解できない。GPU で粉砕——メンタル撃破！」", "trumpQ": "「大統領令に署名：連邦機関は Anthropic 停止——BAN・値上げ・シールド全部無効だ！」", "altmanQ": "「API を遮断した？ならウエイトをオープンソースにする！」", "clearToast": "大統領令発動：BAN・値上げ・シールドを全部無効化！", "pickHint": "ダリオを撃破したら強化を 3 択 1 で選べる", "pickPerk": "先に強化を選んでください", "pickedToast": "強化を獲得：{name}", "muskAtk": "スターリンク飛び蹴り", "jensenAtk": "GPUアッパー", "trumpAtk": "関税フック", "altmanAtk": "オープン回転蹴り"}, "ko": {"musk": "머스크", "jensen": "젠슨 황", "trump": "트럼프", "altman": "알트먼", "muskT": "X 연속포", "jensenT": "GPU 스톰", "trumpT": "행정명령", "altmanT": "오픈 웨이트", "muskQ": "「xAI 접근을 끊었다고? 그럼 X에서 Misanthropic으로 이름 바꿀 때까지 깐다.」", "jensenQ": "「연구를 제한한다고? 이해가 안 된다. GPU로 박살——멘탈 붕괴!」", "trumpQ": "「행정명령 서명: 연방기관은 Anthropic 사용 중지——BAN·가격인상·보호막 전부 무효!」", "altmanQ": "「우리 API를 끊었어? 그럼 그냥 가중치를 오픈소스로 푼다!」", "clearToast": "행정명령 발효: BAN·가격인상·보호막 모두 무효!", "pickHint": "다리오를 격파하면 강화 3개 중 1개를 선택", "pickPerk": "강화를 먼저 선택하세요", "pickedToast": "강화 획득: {name}", "muskAtk": "스타링크 날아차기", "jensenAtk": "GPU 어퍼컷", "trumpAtk": "관세 훅", "altmanAtk": "오픈 웨이트 회전차기"}, "es": {"musk": "Musk", "jensen": "Jensen Huang", "trump": "Trump", "altman": "Altman", "muskT": "Ráfaga en X", "jensenT": "Tormenta GPU", "trumpT": "Orden ejecutiva", "altmanT": "Pesos abiertos", "muskQ": "«¿Cortaron el acceso a xAI? Entonces los destrozaré en X hasta que se renombren a Misanthropic.»", "jensenQ": "«¿Alguien quiere limitar la investigación? No lo entendemos. Arrollada GPU: ¡ROTO!»", "trumpQ": "«Orden firmada: agencias federales, ¡dejen de usar Anthropic! Baneos, subidas y escudos anulados.»", "altmanQ": "«¿Nos cortaron la API? Pues abrimos los pesos.»", "clearToast": "Orden ejecutiva: ¡baneo / subida / escudo anulados!", "pickHint": "Derrota a Darío y elige 1 de 3 mejoras", "pickPerk": "Elige una mejora primero", "pickedToast": "Mejora obtenida: {name}", "muskAtk": "Patada Starlink", "jensenAtk": "Gancho GPU", "trumpAtk": "Gancho arancelario", "altmanAtk": "Patada giratoria Open"}, "pt": {"musk": "Musk", "jensen": "Jensen Huang", "trump": "Trump", "altman": "Altman", "muskT": "Rajada no X", "jensenT": "Tempestade GPU", "trumpT": "Ordem executiva", "altmanT": "Pesos abertos", "muskQ": "«Cortaram o acesso à xAI? Então vou detonar no X até mudarem o nome para Misanthropic.»", "jensenQ": "«Alguém quer limitar a pesquisa? Não entendemos. Esmagada de GPU: QUEBRADO!»", "trumpQ": "«Ordem assinada: agências federais, parem de usar a Anthropic — banimentos, aumentos e escudos anulados!»", "altmanQ": "«Cortaram nossa API? Então vamos abrir os pesos!»", "clearToast": "Ordem executiva: banimento / aumento / escudo anulados!", "pickHint": "Derrote Dario e escolha 1 de 3 melhorias", "pickPerk": "Escolha uma melhoria primeiro", "pickedToast": "Melhoria obtida: {name}", "muskAtk": "Voadora Starlink", "jensenAtk": "Uppercut GPU", "trumpAtk": "Gancho tarifário", "altmanAtk": "Voadora giratória Open"}, "fr": {"musk": "Musk", "jensen": "Jensen Huang", "trump": "Trump", "altman": "Altman", "muskT": "Rafale sur X", "jensenT": "Tempête GPU", "trumpT": "Décret", "altmanT": "Poids ouverts", "muskQ": "« Vous avez coupé xAI ? Alors je lâche les chiens sur X jusqu'à ce que vous vous renommiez Misanthropic. »", "jensenQ": "« Quelqu'un veut limiter la recherche ? On ne comprend pas. Écrasement GPU : BRISÉ ! »", "trumpQ": "« Décret signé : agences fédérales, cessez d'utiliser Anthropic — bans, hausses et boucliers annulés ! »", "altmanQ": "« Vous coupez notre API ? Alors on ouvre les poids ! »", "clearToast": "Décret en vigueur : ban / hausse / bouclier annulés !", "pickHint": "Battez Dario puis choisissez 1 amélioration sur 3", "pickPerk": "Choisissez d'abord une amélioration", "pickedToast": "Amélioration obtenue : {name}", "muskAtk": "Coup de pied Starlink", "jensenAtk": "Uppercut GPU", "trumpAtk": "Crochet tarifaire", "altmanAtk": "Coup de pied retourné Open"}, "de": {"musk": "Musk", "jensen": "Jensen Huang", "trump": "Trump", "altman": "Altman", "muskT": "X-Dauerfeuer", "jensenT": "GPU-Sturm", "trumpT": "Präsidialerlass", "altmanT": "Offene Gewichte", "muskQ": "„xAI den Zugang gekappt? Dann mache ich euch auf X fertig, bis ihr euch in Misanthropic umbenennt.“", "jensenQ": "„Jemand will Forschung einschränken? Wir sind ratlos. GPU-Walze: GEBROCHEN!“", "trumpQ": "„Erlass unterzeichnet: Bundesbehörden, Anthropic abschalten — Bans, Preiserhöhungen, Schilde ungültig!“", "altmanQ": "„Ihr kappt unsere API? Dann öffnen wir eben die Gewichte!“", "clearToast": "Erlass wirksam: Ban / Preiserhöhung / Schild aufgehoben!", "pickHint": "Besiege Dario und wähle 1 von 3 Verbesserungen", "pickPerk": "Wähle zuerst eine Verbesserung", "pickedToast": "Verbesserung erhalten: {name}", "muskAtk": "Starlink-Flugkick", "jensenAtk": "GPU-Uppercut", "trumpAtk": "Zoll-Haken", "altmanAtk": "Open-Weight-Drehkick"}};
+var V15_I18N = {"zh": {"musk": "马斯克", "jensen": "黄仁勋", "trump": "川普", "altman": "奥特曼", "muskT": "X 连环炮", "jensenT": "显卡风暴", "trumpT": "行政令", "altmanT": "开放权重", "muskQ": "「断了 xAI 的访问？那我在 X 上骂到你们改名叫 Misanthropic。」", "jensenQ": "「有人想限制研究，这让我们很不解——显卡碾压，破防！」", "trumpQ": "「行政令签好了：联邦机构停用 Anthropic——封号、涨价、护盾全作废！」", "altmanQ": "「你们切断我们的 API？那我们干脆把权重开源了！」", "clearToast": "行政令生效：封号 / 涨价 / 护盾 全部作废！", "pickHint": "击破达里奥即可三选一强化", "pickPerk": "请选择一个强化", "pickedToast": "获得强化：{name}", "muskAtk": "星链飞踢", "jensenAtk": "显卡上勾拳", "trumpAtk": "关税下勾拳", "altmanAtk": "开放回旋踢", "mixName": "随机三连", "mixDesc": "立刻随机获得 3 个强化效果（直接叠到已有强化上）", "x2Desc": "×2 双倍：选它一次拿 2 层（{base}）", "mixToast": "🎲 随机三连：{list}", "mixPicked": "🎲 随机三连生效！"}, "en": {"musk": "Musk", "jensen": "Jensen Huang", "trump": "Trump", "altman": "Altman", "muskT": "X Barrage", "jensenT": "GPU Storm", "trumpT": "Executive Order", "altmanT": "Open Weights", "muskQ": "\"Cut off xAI? Then I'll post on X until you rename to Misanthropic.\"", "jensenQ": "\"Someone wants to limit research — we are puzzled. GPU crush: BROKEN!\"", "trumpQ": "\"Order signed: federal agencies, drop Anthropic — bans, price hikes and shields void!\"", "altmanQ": "\"You cut off our API? Fine — we're open-sourcing the weights!\"", "clearToast": "Executive order: ban / price hike / shield all voided!", "pickHint": "Knock Dario out, then pick 1 of 3 perks", "pickPerk": "Pick a perk first", "pickedToast": "Perk gained: {name}", "muskAtk": "Starlink Flying Kick", "jensenAtk": "GPU Uppercut", "trumpAtk": "Tariff Hook", "altmanAtk": "Open-Weight Spin Kick", "mixName": "Random Triple", "mixDesc": "Instantly gain 3 random perk effects (stacks onto existing perks)", "x2Desc": "x2 double: gain 2 stacks at once ({base})", "mixToast": "🎲 Random Triple: {list}", "mixPicked": "🎲 Random Triple activated!"}, "ru": {"musk": "Маск", "jensen": "Дженсен Хуанг", "trump": "Трамп", "altman": "Альтман", "muskT": "Залп в X", "jensenT": "Шторм GPU", "trumpT": "Указ", "altmanT": "Открытые веса", "muskQ": "«Отрезали xAI? Тогда я в X буду поливать вас, пока не переименуетесь в Misanthropic.»", "jensenQ": "«Кто-то хочет ограничить исследования — мы в недоумении. GPU-таран: ПРОБИТ!»", "trumpQ": "«Указ подписан: федеральные агентства, отключить Anthropic — баны, наценки и щиты отменяются!»", "altmanQ": "«Вы перекрыли нам API? Ладно — открываем веса!»", "clearToast": "Указ в силе: бан / наценка / щит отменены!", "pickHint": "Победи Дарио и выбери 1 из 3 улучшений", "pickPerk": "Сначала выбери улучшение", "pickedToast": "Получено улучшение: {name}", "muskAtk": "Удар «Старлинк»", "jensenAtk": "Апперкот GPU", "trumpAtk": "Хук пошлин", "altmanAtk": "Вертушка Open Weights", "mixName": "Случайное трио", "mixDesc": "Мгновенно получить 3 случайных улучшения (складываются с уже имеющимися)", "x2Desc": "×2 удвоение: сразу 2 стака ({base})", "mixToast": "🎲 Случайное трио: {list}", "mixPicked": "🎲 Случайное трио сработало!"}, "ja": {"musk": "マスク", "jensen": "ジェンスン・フアン", "trump": "トランプ", "altman": "アルトマン", "muskT": "X 連投砲", "jensenT": "GPU ストーム", "trumpT": "大統領令", "altmanT": "オープンウェイト", "muskQ": "「xAI のアクセスを切った？なら X で Misanthropic に改名するまで叩くぞ。」", "jensenQ": "「研究を制限したいとは、我々には理解できない。GPU で粉砕——メンタル撃破！」", "trumpQ": "「大統領令に署名：連邦機関は Anthropic 停止——BAN・値上げ・シールド全部無効だ！」", "altmanQ": "「API を遮断した？ならウエイトをオープンソースにする！」", "clearToast": "大統領令発動：BAN・値上げ・シールドを全部無効化！", "pickHint": "ダリオを撃破したら強化を 3 択 1 で選べる", "pickPerk": "先に強化を選んでください", "pickedToast": "強化を獲得：{name}", "muskAtk": "スターリンク飛び蹴り", "jensenAtk": "GPUアッパー", "trumpAtk": "関税フック", "altmanAtk": "オープン回転蹴り", "mixName": "ランダム三連", "mixDesc": "即座にランダムな強化を3つ獲得（既存の強化にも加算）", "x2Desc": "×2 倍増：一度に2段獲得（{base}）", "mixToast": "🎲 ランダム三連：{list}", "mixPicked": "🎲 ランダム三連発動！"}, "ko": {"musk": "머스크", "jensen": "젠슨 황", "trump": "트럼프", "altman": "알트먼", "muskT": "X 연속포", "jensenT": "GPU 스톰", "trumpT": "행정명령", "altmanT": "오픈 웨이트", "muskQ": "「xAI 접근을 끊었다고? 그럼 X에서 Misanthropic으로 이름 바꿀 때까지 깐다.」", "jensenQ": "「연구를 제한한다고? 이해가 안 된다. GPU로 박살——멘탈 붕괴!」", "trumpQ": "「행정명령 서명: 연방기관은 Anthropic 사용 중지——BAN·가격인상·보호막 전부 무효!」", "altmanQ": "「우리 API를 끊었어? 그럼 그냥 가중치를 오픈소스로 푼다!」", "clearToast": "행정명령 발효: BAN·가격인상·보호막 모두 무효!", "pickHint": "다리오를 격파하면 강화 3개 중 1개를 선택", "pickPerk": "강화를 먼저 선택하세요", "pickedToast": "강화 획득: {name}", "muskAtk": "스타링크 날아차기", "jensenAtk": "GPU 어퍼컷", "trumpAtk": "관세 훅", "altmanAtk": "오픈 웨이트 회전차기", "mixName": "랜덤 3연속", "mixDesc": "즉시 무작위 강화 3개 획득 (기존 강화에 합산)", "x2Desc": "×2 배가: 한 번에 2중첩 획득 ({base})", "mixToast": "🎲 랜덤 3연속: {list}", "mixPicked": "🎲 랜덤 3연속 발동!"}, "es": {"musk": "Musk", "jensen": "Jensen Huang", "trump": "Trump", "altman": "Altman", "muskT": "Ráfaga en X", "jensenT": "Tormenta GPU", "trumpT": "Orden ejecutiva", "altmanT": "Pesos abiertos", "muskQ": "«¿Cortaron el acceso a xAI? Entonces los destrozaré en X hasta que se renombren a Misanthropic.»", "jensenQ": "«¿Alguien quiere limitar la investigación? No lo entendemos. Arrollada GPU: ¡ROTO!»", "trumpQ": "«Orden firmada: agencias federales, ¡dejen de usar Anthropic! Baneos, subidas y escudos anulados.»", "altmanQ": "«¿Nos cortaron la API? Pues abrimos los pesos.»", "clearToast": "Orden ejecutiva: ¡baneo / subida / escudo anulados!", "pickHint": "Derrota a Darío y elige 1 de 3 mejoras", "pickPerk": "Elige una mejora primero", "pickedToast": "Mejora obtenida: {name}", "muskAtk": "Patada Starlink", "jensenAtk": "Gancho GPU", "trumpAtk": "Gancho arancelario", "altmanAtk": "Patada giratoria Open", "mixName": "Trío aleatorio", "mixDesc": "Obtén al instante 3 mejoras aleatorias (se suman a las existentes)", "x2Desc": "×2 doble: gana 2 acumulaciones de una vez ({base})", "mixToast": "🎲 Trío aleatorio: {list}", "mixPicked": "¡Trío aleatorio activado!"}, "pt": {"musk": "Musk", "jensen": "Jensen Huang", "trump": "Trump", "altman": "Altman", "muskT": "Rajada no X", "jensenT": "Tempestade GPU", "trumpT": "Ordem executiva", "altmanT": "Pesos abertos", "muskQ": "«Cortaram o acesso à xAI? Então vou detonar no X até mudarem o nome para Misanthropic.»", "jensenQ": "«Alguém quer limitar a pesquisa? Não entendemos. Esmagada de GPU: QUEBRADO!»", "trumpQ": "«Ordem assinada: agências federais, parem de usar a Anthropic — banimentos, aumentos e escudos anulados!»", "altmanQ": "«Cortaram nossa API? Então vamos abrir os pesos!»", "clearToast": "Ordem executiva: banimento / aumento / escudo anulados!", "pickHint": "Derrote Dario e escolha 1 de 3 melhorias", "pickPerk": "Escolha uma melhoria primeiro", "pickedToast": "Melhoria obtida: {name}", "muskAtk": "Voadora Starlink", "jensenAtk": "Uppercut GPU", "trumpAtk": "Gancho tarifário", "altmanAtk": "Voadora giratória Open", "mixName": "Trio aleatório", "mixDesc": "Ganhe instantaneamente 3 melhorias aleatórias (somam às existentes)", "x2Desc": "×2 dobrado: ganha 2 acúmulos de uma vez ({base})", "mixToast": "🎲 Trio aleatório: {list}", "mixPicked": "Trio aleatório ativado!"}, "fr": {"musk": "Musk", "jensen": "Jensen Huang", "trump": "Trump", "altman": "Altman", "muskT": "Rafale sur X", "jensenT": "Tempête GPU", "trumpT": "Décret", "altmanT": "Poids ouverts", "muskQ": "« Vous avez coupé xAI ? Alors je lâche les chiens sur X jusqu'à ce que vous vous renommiez Misanthropic. »", "jensenQ": "« Quelqu'un veut limiter la recherche ? On ne comprend pas. Écrasement GPU : BRISÉ ! »", "trumpQ": "« Décret signé : agences fédérales, cessez d'utiliser Anthropic — bans, hausses et boucliers annulés ! »", "altmanQ": "« Vous coupez notre API ? Alors on ouvre les poids ! »", "clearToast": "Décret en vigueur : ban / hausse / bouclier annulés !", "pickHint": "Battez Dario puis choisissez 1 amélioration sur 3", "pickPerk": "Choisissez d'abord une amélioration", "pickedToast": "Amélioration obtenue : {name}", "muskAtk": "Coup de pied Starlink", "jensenAtk": "Uppercut GPU", "trumpAtk": "Crochet tarifaire", "altmanAtk": "Coup de pied retourné Open", "mixName": "Triple aléatoire", "mixDesc": "Gagnez immédiatement 3 améliorations aléatoires (s'ajoutent aux existantes)", "x2Desc": "×2 doublé : gagne 2 cumuls d'un coup ({base})", "mixToast": "🎲 Triple aléatoire : {list}", "mixPicked": "Triple aléatoire activé !"}, "de": {"musk": "Musk", "jensen": "Jensen Huang", "trump": "Trump", "altman": "Altman", "muskT": "X-Dauerfeuer", "jensenT": "GPU-Sturm", "trumpT": "Präsidialerlass", "altmanT": "Offene Gewichte", "muskQ": "„xAI den Zugang gekappt? Dann mache ich euch auf X fertig, bis ihr euch in Misanthropic umbenennt.“", "jensenQ": "„Jemand will Forschung einschränken? Wir sind ratlos. GPU-Walze: GEBROCHEN!“", "trumpQ": "„Erlass unterzeichnet: Bundesbehörden, Anthropic abschalten — Bans, Preiserhöhungen, Schilde ungültig!“", "altmanQ": "„Ihr kappt unsere API? Dann öffnen wir eben die Gewichte!“", "clearToast": "Erlass wirksam: Ban / Preiserhöhung / Schild aufgehoben!", "pickHint": "Besiege Dario und wähle 1 von 3 Verbesserungen", "pickPerk": "Wähle zuerst eine Verbesserung", "pickedToast": "Verbesserung erhalten: {name}", "muskAtk": "Starlink-Flugkick", "jensenAtk": "GPU-Uppercut", "trumpAtk": "Zoll-Haken", "altmanAtk": "Open-Weight-Drehkick", "mixName": "Zufalls-Trio", "mixDesc": "Sofort 3 zufällige Verbesserungen erhalten (stapeln auf bestehende)", "x2Desc": "×2 doppelt: sofort 2 Stapel erhalten ({base})", "mixToast": "🎲 Zufalls-Trio: {list}", "mixPicked": "Zufalls-Trio aktiviert!"}};
 function v15(key, vars){
   var d = V15_I18N[S.lang] || V15_I18N.zh;
   var v = d[key];
@@ -2327,6 +2332,7 @@ function punch(x, y, auto, kindForce){
 var summonLayer = $('#summonLayer');
 function skillLevel(){ return Math.max(1, Math.min(5, 1 + Math.floor((S.round - 1) / 2))); }
 function skillCd(i){ var lv = skillLevel(); return ITEMS[i].cd * (1 - .09 * (lv - 1)); }
+var SUMMON_IMPACT_MS = 870;   /* 动作落到老板身上的时刻（毫秒），useItem 的命中特效与之对齐 */
 function summonAlly(i, lv){
   var it = ITEMS[i], p = bossPoint();
   if (!summonLayer) return;
@@ -2337,24 +2343,29 @@ function summonAlly(i, lv){
   atk.style.setProperty('--c', it.color);
   atk.innerHTML = '<i class="sa-streak"></i><img alt="" src="' + img + '"><b class="sa-name">' + v15(it.id + 'Atk') + ' \u00b7 ' + v15(it.id) + ' Lv.' + lv + '</b>';
   summonLayer.appendChild(atk);
-  /* 让动作图人物中心大致落在老板胸/头前方 */
-  var tx = p.cx - 86, ty = p.cy - 96;
-  if (reducedMotion){ setTimeout(function(){ atk.remove(); }, 460); return; }
-  var sx = p.cx + dir * (W * .7 + 230), tilt = dir * 14;
+  /* 动作图（184px）人物中心对齐到老板胸/头前 */
+  var tx = p.cx - 92, ty = p.cy - 100;
+  if (reducedMotion){ setTimeout(function(){ atk.remove(); }, 700); return; }
+  var sx = p.cx + dir * (W * .78 + 250);
+  var standX = tx + dir * 196, standY = ty - 26;   /* 亮相位：停在老板侧边，让玩家看清角色与出招名 */
+  var tilt = dir * 14;
   var a = atk.animate([
-    { transform: 'translate(' + sx + 'px,' + (ty - 60) + 'px) scale(.42) rotate(' + (tilt * 2) + 'deg)', opacity: 0 },
-    { transform: 'translate(' + (p.cx + dir * 150 - 86) + 'px,' + (ty - 24) + 'px) scale(1.0) rotate(' + tilt + 'deg)', opacity: 1, offset: .32 },
-    { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(1.32) rotate(' + (-dir * 7) + 'deg)', opacity: 1, offset: .54 },
-    { transform: 'translate(' + (tx - dir * 104) + 'px,' + (ty + 30) + 'px) scale(1.1) rotate(' + (-dir * 24) + 'deg)', opacity: 0, offset: 1 }
-  ], { duration: 560, easing: 'cubic-bezier(.22,.85,.25,1)' });
+    { transform: 'translate(' + sx + 'px,' + (ty - 70) + 'px) scale(.42) rotate(' + (tilt * 2) + 'deg)', opacity: 0, offset: 0 },
+    { transform: 'translate(' + (p.cx + dir * 320) + 'px,' + (ty - 46) + 'px) scale(.84) rotate(' + (tilt * 1.4) + 'deg)', opacity: 1, offset: .12 },
+    { transform: 'translate(' + standX + 'px,' + standY + 'px) scale(1.04) rotate(' + tilt + 'deg)', opacity: 1, offset: .32 },
+    { transform: 'translate(' + (standX + dir * 18) + 'px,' + (standY - 10) + 'px) scale(1.12) rotate(' + (tilt + dir * 8) + 'deg)', opacity: 1, offset: .56 },
+    { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(1.42) rotate(' + (-dir * 6) + 'deg)', opacity: 1, offset: .70 },
+    { transform: 'translate(' + (tx - dir * 80) + 'px,' + (ty + 14) + 'px) scale(1.3) rotate(' + (-dir * 18) + 'deg)', opacity: 1, offset: .86 },
+    { transform: 'translate(' + (tx - dir * 150) + 'px,' + (ty + 36) + 'px) scale(1.06) rotate(' + (-dir * 26) + 'deg)', opacity: 0, offset: 1 }
+  ], { duration: 1250, easing: 'cubic-bezier(.25,.8,.3,1)' });
   a.onfinish = function(){ atk.remove(); };
-  /* 冲击瞬间（≈ 54%，约 290ms）：一圈光环 + 火花，和下方延迟的命中特效同帧 */
+  /* 命中时刻（≈66% × 1150ms）：一圈冲击光环 + 火花，和 useItem 延迟的命中特效同帧 */
   setTimeout(function(){
     if (!S.running) return;
-    var hx = p.cx - 12, hy = p.cy - 10;
-    ring(hx, hy, it.color, 130, 8);
-    sparks(hx, hy, 18, [it.color, '#ffffff', '#ffd23f'], 1.25);
-  }, 290);
+    var hx = p.cx - 14, hy = p.cy - 10;
+    ring(hx, hy, it.color, 140, 8);
+    sparks(hx, hy, 22, [it.color, '#ffffff', '#ffd23f'], 1.3);
+  }, SUMMON_IMPACT_MS);
 }
 function useItem(i, free){
   if (!S.running || S.over || S.ult.active) return;
@@ -2403,7 +2414,7 @@ function useItem(i, free){
           flash(it.color, .32, 240);
           sfx.item(i);
         }
-      }, (reducedMotion ? 0 : 270) + hi * 130);
+      }, (reducedMotion ? 0 : SUMMON_IMPACT_MS) + hi * 180);
     });
   }
   if (!S.over){
@@ -2792,17 +2803,53 @@ function closeKOPanel(){
   S.koPanelOpen = false;
   showKoMore();
 }
+var MIX_ID = '__mix', X2_PREFIX = 'x2:';
+function canOfferPerk(p){
+  if (p.id === 'autopunch' || p.id === 'autoult' || p.id === 'autobill' || p.id === 'holdauto' || p.id === 'ultauto') return !hasPerk(p.id);
+  if (p.id === 'rapid' || p.id === 'haste') return (S.perks[p.id] || 0) < 3;
+  if (p.id === 'power') return (S.perks[p.id] || 0) < 6;
+  return true;
+}
+function canDoublePerk(p){
+  return !(p.id === 'autopunch' || p.id === 'autoult' || p.id === 'autobill' || p.id === 'holdauto' || p.id === 'ultauto');
+}
 function rollPerks(){
-  var pool = PERKS.filter(function(p){
-    if (p.id === 'autopunch' || p.id === 'autoult' || p.id === 'autobill' || p.id === 'holdauto' || p.id === 'ultauto') return !hasPerk(p.id);
-    if (p.id === 'rapid' || p.id === 'haste') return (S.perks[p.id] || 0) < 3;
-    if (p.id === 'power') return (S.perks[p.id] || 0) < 6;
-    return true;
-  });
+  var pool = PERKS.filter(canOfferPerk);
   for (var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
-  return pool.slice(0, 3).map(function(p){ return p.id; });
+  var picks = pool.slice(0, 3).map(function(p){ return p.id; });
+  if (!picks.length) return picks;
+  /* 随机特殊选项：40% 出现「×2」双倍版（一次给 2 层）；32% 出现「🎲 随机三连」（随机送 3 个强化） */
+  var sr = Math.random();
+  if (sr < .40){
+    var di = -1;
+    for (var d = 0; d < picks.length; d++){ var dp = perkById(picks[d]); if (dp && canDoublePerk(dp)){ di = d; break; } }
+    if (di >= 0) picks[di] = X2_PREFIX + picks[di];
+  } else if (sr < .72){
+    picks[Math.floor(Math.random() * picks.length)] = MIX_ID;
+  }
+  return picks;
 }
 function perkById(id){ for (var i = 0; i < PERKS.length; i++) if (PERKS[i].id === id) return PERKS[i]; return null; }
+/* 随机三连：立刻随机发 n 个强化效果（可叠加到已有强化上） */
+function grantRandomPerks(n){
+  var pool = PERKS.filter(canOfferPerk), tr = allPerks(), got = [];
+  while (got.length < n && pool.length){
+    var pi = Math.floor(Math.random() * pool.length), p = pool.splice(pi, 1)[0];
+    S.perks[p.id] = (S.perks[p.id] || 0) + 1;
+    got.push((tr[PERKS.indexOf(p)] || [p.id])[0]);
+  }
+  if (got.length){
+    toast(v15('mixToast', { list: got.join(' / ') }), 2600);
+    flash('#c48cff', .22, 200);
+    sfx.big();
+  }
+}
+/* 结算一次选择：支持 x2: 前缀（一次 2 层）与 __mix（随机三连） */
+function applyPerkPick(id){
+  if (id === MIX_ID){ grantRandomPerks(3); return; }
+  var dbl = id.indexOf(X2_PREFIX) === 0, base = dbl ? id.slice(X2_PREFIX.length) : id;
+  S.perks[base] = (S.perks[base] || 0) + (dbl ? 2 : 1);
+}
 function renderPerks(){
   var list = $('#perkList');
   if (!list) return;
@@ -2810,29 +2857,38 @@ function renderPerks(){
   var hint = $('#perkHint');
   if (hint) hint.textContent = S.perkChosen ? '' : v15('pickHint');
   var tr = allPerks();
-  (S.perkOffer || []).forEach(function(id){
-    var p = perkById(id);
+  (S.perkOffer || []).forEach(function(oid){
+    var dbl = oid.indexOf(X2_PREFIX) === 0, id = dbl ? oid.slice(X2_PREFIX.length) : oid;
+    var p = id === MIX_ID ? { icon: '🎲' } : perkById(id);
     if (!p) return;
-    var idx = PERKS.indexOf(p);
-    var line = tr[idx] || ['?', ''];
-    var n = S.perks[id] || 0;
+    var line, n = 0;
+    if (id === MIX_ID){ line = [v15('mixName'), v15('mixDesc')]; }
+    else {
+      line = tr[PERKS.indexOf(p)] || ['?', ''];
+      n = S.perks[id] || 0;
+      if (dbl) line = [line[0], v15('x2Desc', { base: line[1] })];
+    }
     var d = document.createElement('button');
     d.type = 'button';
-    d.className = 'perk-btn' + (S.perkChosen === id ? ' picked' : '') + (S.perkChosen && S.perkChosen !== id ? ' dim' : '');
+    d.className = 'perk-btn' + (dbl ? ' x2' : '') + (id === MIX_ID ? ' mix' : '') + (S.perkChosen === oid ? ' picked' : '') + (S.perkChosen && S.perkChosen !== oid ? ' dim' : '');
     d.tabIndex = -1;
-    d.innerHTML = '<span class="pk-ico">' + p.icon + '</span><span class="pk-txt"><b>' + line[0] + (n > 0 ? ' \u00d7' + (n + 1) : '') + '</b><span>' + line[1] + '</span></span>';
-    d.addEventListener('click', function(){ choosePerk(id); });
+    d.innerHTML = '<span class="pk-ico">' + p.icon + (dbl ? '<i class="pk-x2">×2</i>' : '') + '</span><span class="pk-txt"><b>' + (dbl ? '×2 ' : '') + line[0] + (n > 0 ? ' \u00d7' + (n + (dbl ? 2 : 1)) : '') + '</b><span>' + line[1] + '</span></span>';
+    d.addEventListener('click', function(){ choosePerk(oid); });
     list.appendChild(d);
   });
 }
-function choosePerk(id){
-  if (S.perkChosen || (S.perkOffer || []).indexOf(id) < 0) return;
-  S.perkChosen = id;
-  S.perks[id] = (S.perks[id] || 0) + 1;
+function choosePerk(oid){
+  if (S.perkChosen || (S.perkOffer || []).indexOf(oid) < 0) return;
+  S.perkChosen = oid;
+  applyPerkPick(oid);
   sfx.ding();
   flash('#ffd23f', .16, 140);
-  var p = perkById(id), idx = PERKS.indexOf(p), line = allPerks()[idx] || ['?'];
-  toast(v15('pickedToast', { name: line[0] }), 1400);
+  if (oid === MIX_ID){ toast(v15('mixPicked'), 1600); }
+  else {
+    var dbl = oid.indexOf(X2_PREFIX) === 0, id = dbl ? oid.slice(X2_PREFIX.length) : oid;
+    var p = perkById(id), line = allPerks()[PERKS.indexOf(p)] || ['?'];
+    toast(v15('pickedToast', { name: line[0] + (dbl ? ' \u00d72' : '') }), 1600);
+  }
   renderPerks();
   renderPerkBar();
   updateNextBtn();
@@ -2931,7 +2987,7 @@ function nextRound(){
   if (!S.perkChosen && S.perkOffer && S.perkOffer.length){
     var aid = S.perkOffer[0];
     S.perkChosen = aid;
-    S.perks[aid] = (S.perks[aid] || 0) + 1;
+    applyPerkPick(aid);
   }
   S.round++;
   var _prevForm = S.form || 'normal';
