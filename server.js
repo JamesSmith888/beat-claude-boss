@@ -20,7 +20,7 @@ var GEO_FILE = path.join(DATA_DIR, 'geo.json');
 var MAX_RECORDS = 20000;
 
 var STARTED_AT = Date.now();
-var VERSION = '1.4.0';
+var VERSION = '1.5.0';
 
 /* ---------- .env loader (zero-dep, KEY=VALUE lines) ---------- */
 function loadEnv(file) {
@@ -40,6 +40,11 @@ loadEnv(path.join(ROOT, '.env'));
 var CLOUD_ENDPOINT = process.env.CLOUD_ENDPOINT || '';   /* e.g. https://<app>.app.workbuddy.host */
 var CLOUD_KEY = process.env.CLOUD_KEY || '';             /* publishable key from publicConfig */
 var CLOUD_TABLE = 'declaude_visits';
+/* 兜底：公开可发布 key 本就内联在 index.html 的 CLOUD_CFG 里；默认指向本站点，避免 .env 缺失时榜单整体失效 */
+var CLOUD_ENDPOINT_DEFAULT = 'https://declaude-game.app.workbuddy.host';
+var CLOUD_KEY_DEFAULT = 'wbpk_MRw68drjlBhVg9ZvLxESy7_XOX9C9pHchpnbouZt44X0xv7nFREER1q';
+function cloudEndpoint() { return (CLOUD_ENDPOINT || CLOUD_ENDPOINT_DEFAULT).replace(/\/$/, ''); }
+function cloudKey() { return CLOUD_KEY || CLOUD_KEY_DEFAULT; }
 var dbReady = false;
 
 /* ---------- persistence ---------- */
@@ -60,24 +65,26 @@ function scheduleSave() {
   }, 400);
 }
 /* Low-level signed request to the cloud data-plane REST API. */
-function cloudFetch(pathAndQuery, method, body, cb) {
-  if (!CLOUD_ENDPOINT || !CLOUD_KEY) return cb(new Error('cloud config missing'), null);
-  var url = CLOUD_ENDPOINT.replace(/\/$/, '') + '/.cloud/database/rest/' + pathAndQuery;
+function cloudFetch(pathAndQuery, method, body, cb, extraHeaders) {
+  var url = cloudEndpoint() + '/.cloud/database/rest/' + pathAndQuery;
   var mod = url.indexOf('https://') === 0 ? require('https') : require('http');
   var payload = body ? JSON.stringify(body) : null;
+  var headers = {
+    'x-wb-webapp-access-key': cloudKey(),
+    'Content-Type': 'application/json',
+    'Accept': 'application/json'
+  };
+  if (extraHeaders) { for (var hk in extraHeaders) headers[hk] = extraHeaders[hk]; }
   var req = mod.request(url, {
     method: method || 'GET',
-    headers: {
-      'x-wb-webapp-access-key': CLOUD_KEY,
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
+    headers: headers,
     timeout: 8000
   }, function (res) {
     var buf = '';
     res.on('data', function (c) { buf += c; if (buf.length > 2000000) req.destroy(); });
     res.on('end', function () {
       if (res.statusCode < 200 || res.statusCode >= 300) return cb(new Error('HTTP ' + res.statusCode + ' ' + buf.slice(0, 200)), null);
+      if (!buf || !buf.trim()) return cb(null, null);
       try { cb(null, JSON.parse(buf)); } catch (e) { cb(e, null); }
     });
   });
@@ -88,7 +95,6 @@ function cloudFetch(pathAndQuery, method, body, cb) {
 }
 /* Load historical visits on startup (survives sandbox rebuilds). */
 function loadFromDB(cb) {
-  if (!CLOUD_ENDPOINT || !CLOUD_KEY) return cb(false);
   var q = 'declaude_visits?select=visited_at,ip,country,code,city,device,browser,os,lang,screen,ref,page,tz,is_refresh&order=visited_at.desc&limit=' + MAX_RECORDS;
   cloudFetch(q, 'GET', null, function (err, rows) {
     if (err || !Array.isArray(rows)) {
@@ -110,7 +116,7 @@ function loadFromDB(cb) {
 }
 /* Persist a single visit to the cloud DB (async, non-blocking). */
 function persistVisit(rec) {
-  if (!dbReady || !CLOUD_ENDPOINT || !CLOUD_KEY) return;
+  if (!dbReady) return;
   var row = {
     visited_at: new Date(rec.t).toISOString(), ip: rec.ip, country: rec.country,
     code: rec.code, city: rec.city, device: rec.device, browser: rec.browser,
@@ -445,12 +451,99 @@ load();setInterval(load,30000);
 </script></body></html>`;
 }
 
+/* ---------- leaderboard proxy (same-origin /api/*; no client-side CDN dependency) ---------- */
+function readJsonBody(req, max, cb) {
+  var b = '', done = false;
+  req.on('data', function (c) { b += c; if (b.length > max && !done) { done = true; req.destroy(); cb({}); } });
+  req.on('end', function () { if (done) return; done = true; var o = null; try { o = JSON.parse(b || '{}'); } catch (e) { o = null; } cb(o || {}); });
+}
+function cleanStr(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max); }
+function cleanInt(v, max) { v = Number(v); if (!isFinite(v) || v <= 0) return 0; return Math.min(Math.round(v), max); }
+var LB_BUCKETS = {};
+function lbAllow(ip, maxPerMin) {
+  var now = Date.now(), arr = (LB_BUCKETS[ip] || []).filter(function (t) { return now - t < 60000; });
+  LB_BUCKETS[ip] = arr;
+  if (arr.length >= (maxPerMin || 30)) return false;
+  arr.push(now);
+  return true;
+}
+function apiBoard(res, u) {
+  var m = /[?&]limit=(\d+)/.exec(u || '');
+  var lim = Math.max(1, Math.min(50, m ? parseInt(m[1], 10) : 8));
+  cloudFetch('rpc/declaude_board?p_limit=' + lim, 'GET', null, function (err, rows) {
+    if (err) return json(res, 502, { error: 'cloud_unavailable' });
+    return json(res, 200, Array.isArray(rows) ? rows : []);
+  });
+}
+function apiRank(res, u) {
+  var m = /[?&]total=(\d+)/.exec(u || '');
+  var total = Math.max(0, Math.min(1e12, m ? parseInt(m[1], 10) : 0));
+  if (!total) return json(res, 200, null);
+  cloudFetch('rpc/declaude_rank_of?p_total=' + total, 'GET', null, function (err, rows) {
+    if (err) return json(res, 502, { error: 'cloud_unavailable' });
+    return json(res, 200, Array.isArray(rows) && rows.length ? rows[0] : null);
+  });
+}
+function apiWall(res) {
+  cloudFetch('rpc/declaude_roast_wall', 'GET', null, function (err, rows) {
+    if (err) return json(res, 502, { error: 'cloud_unavailable' });
+    return json(res, 200, Array.isArray(rows) ? rows : []);
+  });
+}
+function apiScore(req, res) {
+  readJsonBody(req, 4000, function (o) {
+    if (!lbAllow(clientIP(req), 20)) return json(res, 429, { error: 'rate_limited' });
+    var cid = cleanStr(o.cid || o.client_id, 80);
+    if (!cid) return json(res, 400, { error: 'cid_required' });
+    var row = {
+      client_id: cid,
+      player: o.player ? cleanStr(o.player, 16) || null : null,
+      total: cleanInt(o.total, 1e11),
+      combo: cleanInt(o.combo, 1e6),
+      rounds: cleanInt(o.rounds, 10000),
+      lang: cleanStr(o.lang, 8) || 'zh'
+    };
+    cloudFetch('declaude_scores', 'POST', row, function (err) {
+      if (err) { console.log('LB score insert failed: ' + err.message); return json(res, 502, { error: 'cloud_unavailable' }); }
+      return json(res, 200, { ok: true });
+    }, { 'Prefer': 'missing=default,return=minimal' });
+  });
+}
+function apiName(req, res) {
+  readJsonBody(req, 2000, function (o) {
+    if (!lbAllow(clientIP(req), 30)) return json(res, 429, { error: 'rate_limited' });
+    var cid = cleanStr(o.cid || o.client_id, 80), name = cleanStr(o.name, 12);
+    if (!cid || !name) return json(res, 400, { error: 'invalid' });
+    cloudFetch('declaude_players', 'POST', { client_id: cid, name: name, updated_at: new Date().toISOString() }, function (err) {
+      if (err) { console.log('LB name upsert failed: ' + err.message); return json(res, 502, { error: 'cloud_unavailable' }); }
+      return json(res, 200, { ok: true });
+    }, { 'Prefer': 'resolution=merge-duplicates,missing=default,return=minimal' });
+  });
+}
+function apiRoast(req, res) {
+  readJsonBody(req, 2000, function (o) {
+    if (!lbAllow(clientIP(req), 20)) return json(res, 429, { error: 'rate_limited' });
+    var cid = cleanStr(o.cid || o.client_id, 80), text = cleanStr(o.text, 40);
+    if (!cid || !text) return json(res, 400, { error: 'invalid' });
+    cloudFetch('declaude_roasts', 'POST', { client_id: cid, text: text, lang: cleanStr(o.lang, 8) || 'zh' }, function (err) {
+      if (err) { console.log('LB roast insert failed: ' + err.message); return json(res, 502, { error: 'cloud_unavailable' }); }
+      return json(res, 200, { ok: true });
+    }, { 'Prefer': 'missing=default,return=minimal' });
+  });
+}
+
 /* ---------- router ---------- */
 var server = http.createServer(function (req, res) {
   var u = req.url || '/';
   var pathname = u.split('?')[0];
   if (pathname === '/health') return json(res, 200, { ok: true, uptimeSec: Math.floor((Date.now() - STARTED_AT) / 1000), version: VERSION });
   if (pathname === '/api/track' && req.method === 'POST') return handleTrack(req, res);
+  if (pathname === '/api/board' && req.method === 'GET') return apiBoard(res, u);
+  if (pathname === '/api/rank' && req.method === 'GET') return apiRank(res, u);
+  if (pathname === '/api/wall' && req.method === 'GET') return apiWall(res);
+  if (pathname === '/api/score' && req.method === 'POST') return apiScore(req, res);
+  if (pathname === '/api/name' && req.method === 'POST') return apiName(req, res);
+  if (pathname === '/api/roast' && req.method === 'POST') return apiRoast(req, res);
   if (pathname === '/api/stats' && req.method === 'GET') {
     var idx = u.indexOf('key=');
     var key = idx >= 0 ? decodeURIComponent(u.slice(idx + 4).split('&')[0]) : '';
