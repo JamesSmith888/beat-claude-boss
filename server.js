@@ -20,7 +20,7 @@ var GEO_FILE = path.join(DATA_DIR, 'geo.json');
 var MAX_RECORDS = 20000;
 
 var STARTED_AT = Date.now();
-var VERSION = '1.9.0';
+var VERSION = '2.0.0';
 
 /* ---------- .env loader (zero-dep, KEY=VALUE lines) ---------- */
 function loadEnv(file) {
